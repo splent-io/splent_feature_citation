@@ -7,18 +7,12 @@ name = "splent_feature_citation"
 version = "0.2.0"
 readme = "README.md"
 requires-python = ">=3.13"
-# The license of the SPLENT catalog. COPYING.LESSER and COPYING hold its
-# text; replace them and this line to publish under another license.
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # param(), which reads the parameters of [tool.splent.config_schema],
-    # came in 1.22.0.
     "splent_framework>=1.22.0",
-    # The RDF of a dataset, Turtle and RDF/XML, from one graph.
     "rdflib==7.1.4",
-    # The QR code of a dataset, and Pillow, which draws its PNG and JPEG.
     "qrcode[pil]==7.4.2",
 ]
 
@@ -30,11 +24,6 @@ include-package-data = true
 where = ["src"]
 exclude = ["*.tests", "*.tests.*"]
 
-# The files the package carries besides its modules. MANIFEST.in, which
-# feature:sync-template rewrites, ships the assets, templates, translations
-# and migrations. This table is the feature's own: a file type only this
-# feature ships (a runtime, the wheels it installs) goes here and survives
-# the sync. The licenses of what is vendored are in both.
 [tool.setuptools.package-data]
 "splent_io.splent_feature_citation" = [
     "assets/vendor/**/LICENSE*",
@@ -52,21 +41,12 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.42.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "How a hub's datasets are cited and described: BibTeX, RIS, APA, text and CSL-JSON, DataCite JSON, JSON-LD, Turtle and RDF/XML from one record with real dates and version relations, the signposting of the landing, cached QR codes with ETags, the canonical identity of a dataset and its concept DOI, the hub's own Cite us as data, and a sitemap of the landings"
 archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/", "/sitemap/datasets.xml"]
-# uvlhub 2.12's addresses of the BibTeX and the QR (routes.V212), added as
-# the app registers the blueprint once dataset 0.13.0 hands them over.
 routes_manual = ["/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/"]
 blueprints = ["citation_bp"]
 models     = ["Reference"]
@@ -93,22 +73,6 @@ models    = ["Reference"]
 hooks     = ["dataset.view.actions", "dataset.view.head", "dataset.view.scripts", "home.aside"]
 routes    = true
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-# What this feature reads from the environment, and what it falls back to.
-# One line per variable, the value being the default.
-#
-# This is where a default belongs, whether or not the feature ships a
-# container: docker/.env.example only exists for features that bring a
-# service, and a setting is not infrastructure. A product overrides any of
-# these in its own [tool.splent.config]; it never copies the ones it agrees
-# with. `splent product:env --merge` and `splent product:build` both read
-# this, so dev and deploy see the same values.
-#
-# Types map to what an env file can hold: true becomes "true", a list
-# becomes a comma separated string. A table, a list of tables and a list
-# item with a comma cannot, and stop the merge: write one key per value.
-# Keys ending in _HOST_PORT get the product's port offset, so two products
-# can run at once.
 [tool.splent.config]
 # An image in the product's static folder for the middle of the QR codes.
 # Empty takes dataset's DATASET_QR_LOGO, and with neither the QR has none.
