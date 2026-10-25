@@ -1,0 +1,10 @@
+{#- The dialog the "Cite" opens, and citation's script (dataset.view.scripts). -#}
+{% from "citation/_cite_dialog.html" import cite_dialog %}
+{{ cite_dialog(
+    "citationDatasetModal",
+    _("Cite this dataset"),
+    [(dataset.ds_meta_data.title, url_for("citation.cite_dataset", dataset_id=dataset.id, fmt="__FORMAT__"))],
+    citation_formats,
+    qr_url=url_for("citation.dataset_qr", dataset_id=dataset.id, ext="svg"),
+) }}
+<script src="{{ url_for('citation.assets', subfolder='js', filename='citation.js') }}" nonce="{{ csp_nonce() }}"></script>

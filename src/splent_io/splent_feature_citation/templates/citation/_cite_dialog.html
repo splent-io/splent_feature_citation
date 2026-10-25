@@ -1,0 +1,57 @@
+{#- A dialog that shows a work in the format a reader picks, fetched when it
+    is picked, with a copy and a download (citation.js). `sources` are
+    (label, url with __FORMAT__ in place of the format) pairs: one for a
+    dataset, one per reference of the hub's "Cite us", each a tab. -#}
+{% macro cite_dialog(id, title_, sources, citation_formats, qr_url=none) -%}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="{{ id }}-title">{{ title_ }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
+            </div>
+            <div class="modal-body">
+                {% if sources | length > 1 %}
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    {% for label, url in sources %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link{% if loop.first %} active{% endif %}" type="button" role="tab"
+                                data-bs-toggle="tab" data-bs-target="#{{ id }}-source-{{ loop.index }}"
+                                aria-controls="{{ id }}-source-{{ loop.index }}"
+                                aria-selected="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <div class="tab-content">
+                    {% for label, url in sources %}
+                    <div class="tab-pane fade{% if loop.first %} show active{% endif %}" role="tabpanel"
+                         id="{{ id }}-source-{{ loop.index }}" data-citation-source="{{ url }}">
+                        <div class="btn-group btn-group-sm flex-wrap mb-3" role="group" aria-label="{{ _('Format') }}">
+                            {% for fmt in citation_formats %}
+                            <button type="button" class="btn btn-outline-primary" data-citation-format="{{ fmt.key }}"
+                                    aria-pressed="false">{{ fmt.label }}</button>
+                            {% endfor %}
+                        </div>
+                        <div class="position-relative">
+                            <pre class="bg-light p-3 rounded mb-2 citation-text" data-citation-text aria-live="polite">{{ _('Pick a format.') }}</pre>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-light" data-citation-copy
+                                    data-copied-label="{{ _('Copied!') }}" disabled>{{ _('Copy') }}</button>
+                            <a class="btn btn-sm btn-light disabled" data-citation-download href="#" aria-disabled="true">{{ _('Download') }}</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if qr_url %}
+                <hr>
+                <div class="text-center">
+                    <img src="{{ qr_url }}" alt="{{ _('QR code of the DOI') }}" width="180" height="180" loading="lazy">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{%- endmacro %}

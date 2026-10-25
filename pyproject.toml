@@ -13,7 +13,13 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # param(), which reads the parameters of [tool.splent.config_schema],
+    # came in 1.22.0.
+    "splent_framework>=1.22.0",
+    # The RDF of a dataset, Turtle and RDF/XML, from one graph.
+    "rdflib==7.1.4",
+    # The QR code of a dataset, and Pillow, which draws its PNG and JPEG.
+    "qrcode[pil]==7.4.2",
 ]
 
 [tool.setuptools]
@@ -46,39 +52,43 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.42.0"
 
-# ── Feature Contract ──────────────────────────────────────────────────────────
-# Declares what this feature provides to and requires from the product.
-# Used by `splent feature:check` and `splent product:derive` for validation.
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "citation feature"
+description = "How a hub's datasets are cited and described: BibTeX, RIS, APA, text and CSL-JSON, DataCite JSON, JSON-LD, Turtle and RDF/XML from one record with real dates and version relations, the signposting of the landing, cached QR codes with ETags, the canonical identity of a dataset and its concept DOI, the hub's own Cite us as data, and a sitemap of the landings"
+archetype = "full"
 
 [tool.splent.contract.provides]
-# Routes exposed by this feature
-routes = ["/citation"]
-# Blueprint names registered into Flask
+routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/doi/<path:doi>/cite/<fmt>", "/sitemap/datasets.xml"]
 blueprints = ["citation_bp"]
-# SQLAlchemy models introduced by this feature
-models = []
-# CLI commands added by this feature
-commands = []
+models     = ["Reference"]
+commands   = ["references-load"]
+hooks      = ["dataset.view.actions", "dataset.view.scripts", "home.aside"]
+services   = ["CitationService"]
+signals    = []
+translations = []
+docker     = []
+
+[tool.splent.contract.provides.commands_help]
+references-load = { usage = "[FILE]", help = "Load the hub's references, its 'Cite us', from a TOML file (FILE, or the one CITATION_REFERENCES_FILE names), updating each by its key." }
 
 [tool.splent.contract.requires]
-# Other SPLENT features this feature depends on (e.g. ["auth", "mail"])
-features = []
-# Environment variables this feature expects to be set. The app.config
-# keys it reads and sets nowhere go to config_keys, which feature:contract
-# writes when there is one
+features = ["dataset>=0.8.0"]
+features_optional = ["public"]
 env_vars = []
+signals  = []
 
-# ── Extension points ──────────────────────────────────────────────────────────
-# Declares what other features can override or extend via refinement.
-# See: splent feature:xray
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = ["CitationService"]
+templates = ["citation/cite_us.html", "hooks/citation_dataset_button.html", "hooks/citation_dataset_dialog.html", "hooks/citation_home_card.html"]
+models    = ["Reference"]
+hooks     = ["dataset.view.actions", "dataset.view.scripts", "home.aside"]
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
@@ -97,4 +107,20 @@ routes = false
 # Keys ending in _HOST_PORT get the product's port offset, so two products
 # can run at once.
 [tool.splent.config]
-# CITATION_EXAMPLE = "value"
+# An image in the product's static folder for the middle of the QR codes.
+# Empty takes dataset's DATASET_QR_LOGO, and with neither the QR has none.
+CITATION_QR_LOGO = ""
+# How long a browser may keep a QR code before asking again, in seconds. A
+# DOI's QR never changes, and the ETag makes a second ask a 304.
+CITATION_QR_CACHE_SECONDS = 86400
+# A TOML file of the hub's own references, its "Cite us", from the
+# product's package (references.py says its shape). Empty seeds none.
+CITATION_REFERENCES_FILE = ""
+# Whether the home page has the "Cite us!" card, when the hub has references.
+CITATION_HOME_CARD = true
+
+[tool.splent.config_schema]
+CITATION_QR_LOGO = { type = "str", bind = "derivation", help = "An image in the product's static folder for the middle of the QR codes." }
+CITATION_QR_CACHE_SECONDS = { type = "int", min = 0, max = 31536000, bind = "derivation", help = "How long a browser may keep a QR code, in seconds." }
+CITATION_REFERENCES_FILE = { type = "str", bind = "derivation", help = "A TOML file of the hub's own references, from the product's package." }
+CITATION_HOME_CARD = { type = "bool", bind = "derivation", help = "Whether the home page has the Cite us! card." }

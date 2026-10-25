@@ -1,27 +1,65 @@
+"""Template hooks for splent_feature_citation.
+
+- dataset.view.actions: the "Cite" of a published dataset, among the
+  actions of its page;
+- dataset.view.scripts: the dialog it opens, which fetches the dataset in
+  the format a reader picks (formats.py), with its QR code, and the script;
+- home.aside: "Cite us!", the hub's own references, when it has some and
+  CITATION_HOME_CARD holds.
 """
-Template hooks for splent_feature_citation.
 
-Register hooks here to inject HTML into the product's layout slots.
-Only register layout.scripts if this feature has compiled frontend assets.
+from flask import render_template
 
-Examples:
+from splent_framework.hooks.template_hooks import register_template_hook
+from splent_framework.params import param
 
-    from splent_framework.hooks.template_hooks import register_template_hook
-    from flask import render_template, url_for
 
-    # Inject a sidebar fragment
-    def my_sidebar():
-        return render_template("hooks/sidebar_items.html")
+def cite_button(dataset):
+    from splent_io.splent_feature_citation.identity import is_citable
 
-    register_template_hook("layout.authenticated_sidebar", my_sidebar)
+    if not is_citable(dataset):
+        return ""
+    return render_template("hooks/citation_dataset_button.html", dataset=dataset)
 
-    # Inject the compiled JS bundle (only if assets/dist/ exists)
-    def citation_scripts():
-        return (
-            '<script src="'
-            + url_for("citation.assets", subfolder="dist", filename="splent_feature_citation.bundle.js")
-            + '"></script>'
-        )
 
-    register_template_hook("layout.scripts", citation_scripts)
-"""
+def cite_dialog(dataset):
+    from splent_io.splent_feature_citation import formats
+    from splent_io.splent_feature_citation.identity import is_citable
+
+    if not is_citable(dataset):
+        return ""
+    return render_template(
+        "hooks/citation_dataset_dialog.html",
+        dataset=dataset,
+        citation_formats=formats.citations(),
+    )
+
+
+def home_card():
+    from flask import url_for
+
+    from splent_io.splent_feature_citation import formats, references
+
+    if not param("citation", "CITATION_HOME_CARD"):
+        return ""
+    listed = references.listed()
+    if not listed:
+        return ""
+    return render_template(
+        "hooks/citation_home_card.html",
+        references=listed,
+        works=references.work_of,
+        citation_formats=formats.citations(),
+        sources=[
+            (
+                reference.label,
+                url_for("citation.cite_reference", key=reference.key, fmt="__FORMAT__"),
+            )
+            for reference in listed
+        ],
+    )
+
+
+register_template_hook("dataset.view.actions", cite_button, order=30)
+register_template_hook("dataset.view.scripts", cite_dialog, order=120)
+register_template_hook("home.aside", home_card, order=900)
