@@ -73,7 +73,11 @@ by the `application/x-turtle` uvlhub 2.12 answered), and one that costs is
 ## The QR code (CT-3, CT-4)
 
 `/datasets/<id>/cite/qr.<png, jpg or svg>` is the dataset's QR code. It
-carries its DOI's doi.org address, which resolves wherever the hub moves.
+carries what the dataset is cited as: its DOI's doi.org address, which
+resolves wherever the hub moves, or, for a dataset with an identifier of
+the hub's own (local_publication's), the landing its provider names. The
+Cite dialog names it by the identifier it carries, as dataset's
+`identifier_label()` does: "QR code of the DOI", or of the ID.
 It is drawn once per address, format and logo, and cached in
 splent_feature_redis's cache when the product has it, else in the process.
 Its ETag is that key, so a browser that has it gets a 304 without the image
@@ -97,9 +101,10 @@ can still limit them in front.
 ## Identity (CT-4)
 
 `identity.py` says what a dataset is: its one landing, `/doi/<doi>/` with
-the slash, the form the QR codes and the citations carry; what it is cited
-as, its DOI's address; and where it stands among the public versions of
-its lineage. `latest_for_concept(doi)` is the newest public version of the
+the slash, the form the QR codes and the citations carry, or, with no DOI,
+the landing its provider names (`/records/<public_id>/` for
+local_publication); what it is cited as, its DOI's address, else that
+landing; and where it stands among the public versions of its lineage. `latest_for_concept(doi)` is the newest public version of the
 lineage of a concept DOI, what `/doi/<concept DOI>` should answer 302 to.
 `/sitemap/datasets.xml` lists the landing of every public version.
 
@@ -128,6 +133,26 @@ doi = "10.1016/j.jss.2024.112150"
 `/cite-us` lists them, `/cite-us/<key>/<format>` gives one in a format, and
 the home page's "Cite us!" card (`home.aside`, `CITATION_HOME_CARD`) names
 them, with a dialog that fetches the format a reader picks.
+
+## Settings
+
+Typed in `[tool.splent.config_schema]`, so `product:validate` checks a
+product's value. The first four are the product's (`derivation`), the last
+each deployment's (`deploy`).
+
+| Variable | Type | Default | |
+|---|---|---|---|
+| `CITATION_QR_LOGO` | str | empty | An image in the product's static folder for the middle of the QR codes. Empty takes dataset's `DATASET_QR_LOGO` |
+| `CITATION_QR_CACHE_SECONDS` | int, `0` to `31536000` | `86400` | How long a browser may keep a QR code |
+| `CITATION_REFERENCES_FILE` | str | empty | The TOML file of the hub's own references, a path from the product's package (see [Cite us](#cite-us-ct-2)) |
+| `CITATION_HOME_CARD` | bool | `true` | Whether the home page has the "Cite us!" card |
+| `CITATION_COSTLY_PER_MINUTE` | int, `0` to `100000` | `60` | The QR codes drawn and the RDF answers one address may have a minute. 0 for no limit (see [The limit on what costs](#the-limit-on-what-costs-ct-3)) |
+
+In the OpenHubs line citation is an optional feature of `repositorio`,
+with `citation => dataset`: it describes dataset's records and fills the
+slots of its dataset page, so it loads after it. Its patch adds
+`citation => auth` (see [Use it in a product](#use-it-in-a-product)).
+Nothing requires citation.
 
 ## What it adds to other pages
 
