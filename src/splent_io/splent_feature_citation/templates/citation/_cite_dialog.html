@@ -1,8 +1,10 @@
 {#- A dialog that shows a work in the format a reader picks, fetched when it
     is picked, with a copy and a download (citation.js). `sources` are
     (label, url with __FORMAT__ in place of the format) pairs: one for a
-    dataset, one per reference of the hub's "Cite us", each a tab. -#}
-{% macro cite_dialog(id, title_, sources, citation_formats, qr_url=none) -%}
+    dataset, one per reference of the hub's "Cite us", each a tab. `qr_url`
+    is the QR code of its identifier, which `qr_label` names (dataset's
+    identifier_label: DOI, or ID for one of the hub's own). -#}
+{% macro cite_dialog(id, title_, sources, citation_formats, qr_url=none, qr_label="DOI") -%}
 <div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -47,7 +49,7 @@
                 {% if qr_url %}
                 <hr>
                 <div class="text-center">
-                    <img src="{{ qr_url }}" alt="{{ _('QR code of the DOI') }}" width="180" height="180" loading="lazy">
+                    <img src="{{ qr_url }}" alt="{{ _('QR code of the %(identifier)s', identifier=qr_label) }}" width="180" height="180" loading="lazy">
                 </div>
                 {% endif %}
             </div>

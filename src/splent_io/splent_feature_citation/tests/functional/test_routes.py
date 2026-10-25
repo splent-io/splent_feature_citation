@@ -217,6 +217,31 @@ def test_the_dataset_page_offers_to_cite_it(test_client, make_user, make_dataset
     assert test_client.get("/citation/js/citation.js").status_code == 200
 
 
+def test_the_qr_is_named_by_the_identifier_it_carries(
+    test_client, make_user, make_dataset
+):
+    """DOI for a DOI, and ID for an identifier of the hub's own
+    (dataset's identifier_label), in the text that stands for the QR."""
+    from splent_framework.db import db
+
+    from splent_io.splent_feature_dataset.models import DatasetStatus
+
+    with test_client.application.app_context():
+        user = make_user()
+        make_dataset(user)
+        local = make_dataset(user, doi=None, title="Local dataset")
+        local.pid, local.pid_scheme = local.public_id, "local"
+        local.status = DatasetStatus.PUBLISHED.value
+        db.session.commit()
+        public_id = local.public_id
+
+    with_doi = test_client.get("/doi/10.1234/test1/").get_data(as_text=True)
+    with_id = test_client.get(f"/records/{public_id}/").get_data(as_text=True)
+
+    assert 'alt="QR code of the DOI"' in with_doi
+    assert 'alt="QR code of the ID"' in with_id
+
+
 def test_the_home_card_names_the_references(hub_references, test_app):
     from splent_io.splent_feature_citation.hooks import home_card
 
