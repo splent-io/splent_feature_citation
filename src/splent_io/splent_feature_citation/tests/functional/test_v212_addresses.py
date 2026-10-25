@@ -80,9 +80,7 @@ def test_the_bibtex_by_doi_and_by_id_is_a_file_named_as_212_named_it(
     assert content.get_json()["content"].startswith("@dataset{")
 
 
-def test_a_draft_has_no_bibtex_and_no_qr(
-    handed_over, make_user, make_dataset, login
-):
+def test_a_draft_has_no_bibtex_and_no_qr(handed_over, make_user, make_dataset, login):
     draft_id = _published(handed_over, make_user, make_dataset, doi=None)
 
     # Nobody else is told it exists; its owner gets 2.12's 400.
