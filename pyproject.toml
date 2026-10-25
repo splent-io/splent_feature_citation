@@ -64,7 +64,7 @@ description = "How a hub's datasets are cited and described: BibTeX, RIS, APA, t
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/doi/<path:doi>/cite/<fmt>", "/sitemap/datasets.xml"]
+routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/sitemap/datasets.xml"]
 blueprints = ["citation_bp"]
 models     = ["Reference"]
 commands   = ["references-load"]
