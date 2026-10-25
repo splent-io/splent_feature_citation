@@ -16,7 +16,11 @@ product starts. What this feature provides and requires is listed in the
 splent feature:add splent_feature_citation
 ```
 
-It requires dataset 0.8.0 or later.
+It requires dataset 0.8.0 or later, and serves uvlhub 2.12's addresses of
+the BibTeX and the QR with dataset 0.13.0 or later, which hands them over
+(see "Taking over from dataset"). It requires auth too, whose shared
+throttle counts its costly answers (CT-3): the line's model gets
+`citation => auth` from [docs/openhubs_spl.uvl.patch](docs/openhubs_spl.uvl.patch).
 
 ## One record, every format (CT-1)
 
@@ -43,7 +47,12 @@ format writes that record (`formats.py`):
   `dcterms:isVersionOf`, `replaces` and `isReplacedBy` in the RDF and the
   JSON-LD.
 - The article a dataset supplements is named only when a DOI or an http
-  address can be read in its field (dataset's `article_identifier`).
+  address can be read in its field (dataset's `article_identifier`), and
+  dataset 0.13.0 keeps that field a bare DOI or an http(s) address.
+- The description is its words, dataset's `description_text` (its
+  Markdown or its inherited HTML, rendered and cleaned, D21), and as markup
+  what the dataset page draws, `description_html`; with an older dataset,
+  the stored HTML and its text.
 - BibTeX escapes what LaTeX would run (`& % $ # _ { } ~ ^ \`), writes a name
   as "Family, Given" when its parts are known, braces the title so a style
   keeps its case, and the DOI bare.
@@ -56,7 +65,10 @@ format writes that record (`formats.py`):
 
 `/datasets/<id>/cite/<format>` answers a published dataset in a format,
 `?download=1` as a file. A draft, a withdrawn dataset and one nobody may
-read are not there (404). A feature adds a format with `register_format`.
+read are not there (404). A feature adds a format with `register_format`;
+a description may be asked for by other media types too (`aliases`: Turtle
+by the `application/x-turtle` uvlhub 2.12 answered), and one that costs is
+`costly` (the RDF ones, below).
 
 ## The QR code (CT-3, CT-4)
 
@@ -68,8 +80,19 @@ Its ETag is that key, so a browser that has it gets a 304 without the image
 being looked up, and it may keep it `CITATION_QR_CACHE_SECONDS`. The logo
 in its middle is `CITATION_QR_LOGO`, else dataset's `DATASET_QR_LOGO`.
 
-The routes that cost the most to answer (the QR codes, the RDF) have no
-limit of their own: nginx's `limit_req` is where a hub limits them.
+### The limit on what costs (CT-3)
+
+A QR code drawn and a dataset's Turtle or RDF/XML (rdflib's work) are the
+answers that cost the most, wherever they are asked: citation's addresses,
+2.12's, the landing's content negotiation. Each counts against the address
+that asked (`throttle.py`), `CITATION_COSTLY_PER_MINUTE` of them a minute,
+60 by default and 0 for no limit; past it the answer is a 429,
+`{"error", "code": "rate_limited"}` with `Retry-After`. What a cache holds
+is never counted: a QR the cache has, a browser's 304. The count is auth's
+shared throttle, in the product's database, so every worker sees one budget
+per address (behind a proxy, the product's `ProxyFix` gives the client's
+address); without its table it counts in the process. nginx's `limit_req`
+can still limit them in front.
 
 ## Identity (CT-4)
 
@@ -108,6 +131,13 @@ them, with a dialog that fetches the format a reader picks.
 
 ## What it adds to other pages
 
+- The FAIR metadata of a published dataset's page, in its head
+  (`dataset.view.head`, dataset 0.13.0): a `describedby` link to each
+  description, its license and type, the record at its provider, the meta
+  tags reference managers read (Highwire Press's `citation_*`, Dublin
+  Core's) and its JSON-LD, written with `tojson` so no text of it ends the
+  script. dataset draws the canonical landing and the cite-as it asks of
+  this feature.
 - The "Cite" of a published dataset, among the actions of its page
   (`dataset.view.actions`), and its dialog, which fetches the format a
   reader picks, with the QR code (`dataset.view.scripts`).
@@ -115,27 +145,69 @@ them, with a dialog that fetches the format a reader picks.
 
 ## Taking over from dataset
 
-dataset 0.8.0 still answers uvlhub 2.12's addresses itself, with its own
-BibTeX, QR and FAIR metadata (`fair_metadata.py`). They are frozen (CO-1),
-so the routes stay dataset's and their insides come here, through the
-service this feature registers, `CitationService`, when the product has it:
+uvlhub 2.12's addresses of the BibTeX and the QR were dataset's. They are
+frozen (CO-1), and since dataset 0.13.0 they are this feature's: a feature
+owns its addresses, and they answer from what renders them, escaped and
+cached (CT-1, CT-3). Each keeps its methods (GET), its 2.12 file names
+(`<id>_bibtex.bib`, `dataset_<id>_qr.<format>`) and its view's name, under
+`citation.` (`dataset.dataset_qr_by_doi` is `citation.dataset_qr_by_doi`):
 
-| dataset's | What it asks citation |
-|-----------|-----------------------|
-| `/doi/<doi>/bibtex`, `/datasets/export-bibtex/<id>`, `-content` | `response(dataset, "bibtex", download=True)`, `bibtex(dataset)` |
-| `/doi/<doi>/qr`, `/datasets/<id>/qr` | `qr_response(dataset, fmt, download)` |
-| The landing's content negotiation | `negotiate(request.accept_mimetypes)`, then `response(dataset, fmt.key)` |
-| The landing's `Link` | `link_header(dataset)` |
-| The landing's `rel=canonical` | `canonical_landing(dataset)` |
+| Address | Endpoint | What |
+|---------|----------|------|
+| `/doi/<doi>/bibtex`, `/doi/<doi>/bibtex/` | `citation.export_bibtex_by_doi` | The BibTeX, a file; 410 or 451 for a withdrawn DOI |
+| `/datasets/export-bibtex/<id>` | `citation.export_bibtex` | The same by id; 400 for its owner's draft, as 2.12 |
+| `/datasets/export-bibtex-content/<id>` | `citation.export_bibtex_content` | `{content, filename}` |
+| `/doi/<doi>/qr`, `/doi/<doi>/qr/` | `citation.dataset_qr_by_doi` | The QR, `?format=png`, `jpg` or `svg`, `?download=1`, cached with its ETag |
+| `/datasets/<id>/qr`, `/datasets/<id>/qr/` | `citation.dataset_qr_by_id` | The same by id |
+
+What changed in the bodies is what a client of 2.12 reads the same: the
+BibTeX escapes LaTeX and carries the real year and version, its type says
+`charset=utf-8`, and the QR carries the DOI's doi.org address, which leads
+to the same landing.
+
+They are registered as the app registers this feature's blueprint
+(`routes.serve_v212_addresses`), and only when dataset has let go of them,
+so no rule is answered twice in any order of releases:
+
+- this feature says it takes them, `TAKES_V212_ADDRESSES`, and
+  `takes_v212_addresses()` asks dataset's `serves_citation_routes()`;
+- dataset 0.13.0 serves them itself, deprecated, while the product has no
+  citation or an older one (its `routes_citation.py`, gone in 0.14.0), and
+  lets go of them to a citation that takes them;
+- dataset 0.12.0 and older has no `serves_citation_routes`: it serves them,
+  and this feature registers none.
+
+The landing, `/doi/<doi>/` and `/records/<public_id>/`, stays dataset's:
+it is the dataset's page, its tombstone and its concept DOI's 302. What it
+says of the dataset it asks of the service this feature registers,
+`CitationService`, when the product has it:
+
+| The landing's | What it asks citation |
+|---------------|-----------------------|
+| Content negotiation | `negotiate(request.accept_mimetypes)`, then `response(dataset, fmt.key)` (429 past the limit for the RDF) |
+| `Link` | `link_header(dataset)`: one cite-as, the describedby, the items and the versions |
+| `rel=canonical` and `rel=cite-as` of its page | `canonical_landing(dataset)`, and its DOI's address |
+| Its head | the `dataset.view.head` slot this feature fills |
 | The tombstone's citation | `citation_text(dataset)` |
 | `/doi/<concept DOI>` | `latest_for_concept(doi)`, a 302 to its landing |
+
+A hub without citation boots and answers its landing as its page, cited as
+its DOI (`Link: rel="cite-as"`), its tombstone with dataset's own citation
+line, its concept DOI from dataset's lineage, and, for one minor, the 2.12
+addresses from dataset's deprecated copy.
 
 ## Develop
 
 ```bash
 splent feature:test splent_feature_citation
+splent feature:test splent_feature_citation --with dataset
 splent feature:contract splent_feature_citation
 ```
+
+The tests of 2.12's addresses skip with a dataset that still serves them
+(0.12.0 and older): `--with dataset` tests them against dataset's working
+copy, and so does a product that pins dataset 0.13.0. Release dataset 0.13.0
+first.
 
 ## Release
 

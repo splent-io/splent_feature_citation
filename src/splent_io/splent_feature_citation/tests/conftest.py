@@ -32,6 +32,16 @@ def make_user():
 
 
 @pytest.fixture
+def login(test_client):
+    """Sign the test client in with email and password."""
+
+    def _login(email="ada@example.com"):
+        test_client.post("/login", data={"email": email, "password": PASSWORD})
+
+    return _login
+
+
+@pytest.fixture
 def make_dataset():
     """A dataset with its metadata and an author (call inside an app
     context). ``doi=None`` gives a draft."""

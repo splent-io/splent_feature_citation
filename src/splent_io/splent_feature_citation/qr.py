@@ -11,7 +11,9 @@ logo (its path and when it last changed), in splent_feature_redis's cache
 (REDIS_CACHE_URL) when the product has it, else in the process. The ETag is
 that same key, so a browser that has the image gets a 304 without the image
 being looked up, and Cache-Control lets it keep it for
-CITATION_QR_CACHE_SECONDS.
+CITATION_QR_CACHE_SECONDS. Drawing one is what the hub's limit counts
+(throttle.py): an address past it gets a 429, and what the cache holds is
+answered whatever its count.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from flask import current_app, make_response, request
 from werkzeug.security import safe_join
 
 from splent_framework.params import param
+
+from splent_io.splent_feature_citation import throttle
 
 logger = logging.getLogger(__name__)
 
@@ -162,6 +166,7 @@ def image(target: str, fmt: str, logo: str | None, key: str) -> bytes:
         except Exception:
             logger.exception("QR cache read failed")
     if cached is None:
+        throttle.spend()
         cached = draw(target, fmt, logo)
         if client is not None:
             try:
@@ -186,7 +191,11 @@ def response(target: str, fmt: str, download: bool, filename: str):
     if request.if_none_match.contains(key):
         resp = make_response("", 304)
     else:
-        resp = make_response(image(target, fmt, logo, key))
+        try:
+            body = image(target, fmt, logo, key)
+        except throttle.TooMany as error:
+            return throttle.refused(error)
+        resp = make_response(body)
         resp.headers["Content-Type"] = FORMATS[fmt]
         disposition = "attachment" if download else "inline"
         resp.headers["Content-Disposition"] = (

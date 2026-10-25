@@ -317,6 +317,38 @@ def rdf_xml(record: Record) -> str:
     return graph(record).serialize(format="pretty-xml")
 
 
+# ── The landing page's head ──────────────────────────────────────────────────
+
+
+def head_tags(record: Record) -> list[tuple[str, str]]:
+    """(name, content) of the <meta> tags of the landing: Highwire Press's
+    citation_*, which Google Scholar and Zotero read, and Dublin Core's."""
+    pairs = [
+        ("citation_title", record.title),
+        *(("citation_author", p.name) for p in record.creators),
+        (
+            "citation_publication_date",
+            record.issued.strftime("%Y/%m/%d") if record.issued else None,
+        ),
+        ("citation_publisher", record.publisher),
+        ("citation_doi", record.doi),
+        ("citation_language", record.language),
+        ("citation_keywords", "; ".join(record.keywords) or None),
+        ("DC.title", record.title),
+        *(("DC.creator", p.name) for p in record.creators),
+        ("DC.description", record.description or None),
+        ("DC.publisher", record.publisher),
+        ("DC.date", _iso(record.issued)),
+        ("DC.type", "Dataset"),
+        ("DC.identifier", f"doi:{record.doi}" if record.doi else record.landing),
+        ("DC.rights", record.license_name),
+        ("DC.language", record.language),
+        *(("DC.subject", keyword) for keyword in record.keywords),
+        *(("DC.format", media_type) for media_type in record.media_types),
+    ]
+    return [(name, content) for name, content in pairs if content]
+
+
 # ── Signposting ──────────────────────────────────────────────────────────────
 
 

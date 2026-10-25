@@ -14,9 +14,12 @@
 
 The citations (``work`` given) also write the hub's own references, its
 "Cite us"; the descriptions (``describes``) are what the landing's
-signposting names and its content negotiation answers with. A feature adds
-a format with register_format, from its init_feature; registering a key
-again replaces it.
+signposting names and its content negotiation answers with, each also for
+the other media types it is asked by (``aliases``: Turtle for the
+application/x-turtle uvlhub 2.12 answered). The RDF ones are ``costly``,
+rdflib's work, which the hub's limit counts (throttle.py, CT-3). A feature
+adds a format with register_format, from its init_feature; registering a
+key again replaces it.
 """
 
 from __future__ import annotations
@@ -39,6 +42,10 @@ class Format:
     work: object = None
     describes: bool = False
     order: int = 100
+    #: The other media types a request may ask this description by.
+    aliases: tuple = ()
+    #: Whether answering it costs enough for the hub's limit to count it.
+    costly: bool = False
 
     @property
     def content_type(self) -> str:
@@ -58,6 +65,8 @@ def register_format(
     work=None,
     describes: bool = False,
     order: int = 100,
+    aliases: tuple = (),
+    costly: bool = False,
 ) -> None:
     if render is None:
         if work is None:
@@ -67,7 +76,16 @@ def register_format(
             return write(record.work())
 
     _formats[key] = Format(
-        key, label, media_type, extension, render, work, describes, order
+        key,
+        label,
+        media_type,
+        extension,
+        render,
+        work,
+        describes,
+        order,
+        tuple(aliases),
+        costly,
     )
 
 
@@ -90,11 +108,15 @@ def descriptions() -> list[Format]:
 
 
 def negotiate(accept) -> Format | None:
-    """The description a request's Accept asks for, or None when it asks
-    for a page (werkzeug's MIMEAccept)."""
-    offered = ["text/html", *(f.media_type for f in descriptions())]
-    best = accept.best_match(offered, default="text/html")
-    return next((f for f in descriptions() if f.media_type == best), None)
+    """The description a request's Accept asks for, by its media type or an
+    alias of it, or None when it asks for a page (werkzeug's MIMEAccept)."""
+    by_type = {
+        media_type: f
+        for f in descriptions()
+        for media_type in (f.media_type, *f.aliases)
+    }
+    best = accept.best_match(["text/html", *by_type], default="text/html")
+    return by_type.get(best)
 
 
 def _json(value) -> str:
@@ -136,7 +158,15 @@ register_format(
     order=70,
 )
 register_format(
-    "turtle", "Turtle", "text/turtle", "ttl", metadata.turtle, describes=True, order=80
+    "turtle",
+    "Turtle",
+    "text/turtle",
+    "ttl",
+    metadata.turtle,
+    describes=True,
+    order=80,
+    aliases=("application/x-turtle",),
+    costly=True,
 )
 register_format(
     "rdfxml",
@@ -146,4 +176,5 @@ register_format(
     metadata.rdf_xml,
     describes=True,
     order=90,
+    costly=True,
 )

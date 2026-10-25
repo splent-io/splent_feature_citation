@@ -1,53 +1,21 @@
-The change H8 and H9 make to the OpenHubs model, against
-splent_spl_openhubs/openhubs_spl.uvl at 76e8e29 (version 7). Apply it in
+The change citation 0.2.0 makes to the OpenHubs model, against
+splent_spl_openhubs/openhubs_spl.uvl at 2f428cc (version 15). Apply it in
 that repository with `git apply` and publish it with spl:publish.
 
-- citation, a new optional feature of the repository, after dataset.
-- explore => rating goes: explore 0.5.0 names no votes; rating registers
-  them as facets and the most liked order.
-- statistics => hubfile, factlabel, uvl and rating go: statistics 0.5.0
-  requires dataset alone, and uvl, factlabel and rating fill its slots.
-- No parameter node: none of the new parameters constrains another
-  feature (EXPLORE_HEADER_SEARCH, RATING_ALLOW_DISLIKE,
-  RATING_WORST_RATED_PANEL, RATING_PANEL_MIN_VOTES, CITATION_*).
+- citation => auth: its limit on the answers that cost the most (a QR code
+  drawn, the RDF of a dataset, CT-3) counts in auth's shared throttle, so
+  its contract requires auth. dataset requires auth already; the model
+  says each requirement of a contract itself, as dataset_api => auth does.
+- No parameter node: CITATION_COSTLY_PER_MINUTE constrains no other
+  feature.
 
 --- a/openhubs_spl.uvl
 +++ b/openhubs_spl.uvl
-@@ -5,8 +5,10 @@
- //   - publicacion is mandatory and an or-group of the publication providers (dataset's DepositionProvider, H6):
- //     zenodo deposits on Zenodo with a DOI, local_publication publishes on the hub with an identifier of its own.
- //     A product installs one or both, and each dataset is published through one of them.
--//   - dataset => apikeys, explore => rating and statistics => uvl | factlabel | rating
--//     are couplings of today's code, not of the line. Each one goes away with the release that removes it.
-+//   - dataset => apikeys is a coupling of today's code, not of the line. It goes away with dataset_api (H7).
-+//   - explore and statistics name no artifact type and no rating (H8): uvl, factlabel and rating fill their
-+//     registries of facets, orders and dashboard slots when the product has them, so neither requires them.
-+//   - citation (H9) cites and describes dataset's records: optional, and nothing requires it.
- // The children of the concrete parents (profile, identities, captcha) import their parent. Their constraints
- // repeat what the tree says because the load order and the import check read the constraints alone.
- // A node with a param attribute and no package stands for a value of a feature's parameter (uvl = true in its
-@@ -111,6 +113,7 @@
- 					explore {org 'splent-io', package 'splent_feature_explore'}
- 					search {org 'splent-io', package 'splent_feature_search'}
- 					statistics {org 'splent-io', package 'splent_feature_statistics'}
-+					citation {org 'splent-io', package 'splent_feature_citation'}
- 		optional
- 			sitio
- 				optional
-@@ -184,14 +187,9 @@
- 	explore => dataset
- 	explore => hubfile
- 	explore => elasticsearch
--	// explore takes its facets from a registry, which uvl and factlabel fill; it still reads the votes,
--	// and statistics the UVL layer's and factlabel's figures, until they take them from slots (H8).
--	explore => rating
- 	search => elasticsearch
+@@ -210,5 +210,7 @@
  	statistics => dataset
--	statistics => hubfile
--	statistics => factlabel
--	statistics => uvl
--	statistics => rating
-+	// citation describes dataset's records and fills the slots of its dataset page, so it loads after it.
-+	citation => dataset
+ 	// citation describes dataset's records and fills the slots of its dataset page, so it loads after it.
+ 	citation => dataset
++	// Its limit on the costly answers counts in auth's shared throttle (citation 0.2.0, CT-3).
++	citation => auth
  	media => auth
  	team => media

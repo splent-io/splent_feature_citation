@@ -1,0 +1,16 @@
+{#- The FAIR metadata of a published dataset's page (dataset.view.head):
+    the links of its descriptions and its license, the meta tags reference
+    managers read, and its JSON-LD. The canonical landing and the cite-as
+    are dataset's, which asks them of this feature. -#}
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+{% for url, media_type in described_by %}
+<link rel="describedby" type="{{ media_type }}" href="{{ url }}">
+{% endfor %}
+<link rel="license" href="{{ record.license_url }}">
+<link rel="type" href="https://schema.org/Dataset">
+{% if record.record_url %}<link rel="alternate" href="{{ record.record_url }}">{% endif %}
+{% for name, content in meta_tags %}
+<meta name="{{ name }}" content="{{ content }}">
+{% endfor %}
+{#- tojson escapes <, > and &, so no text of the record ends the script. -#}
+<script type="application/ld+json">{{ json_ld | tojson }}</script>

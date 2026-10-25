@@ -64,11 +64,14 @@ description = "How a hub's datasets are cited and described: BibTeX, RIS, APA, t
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/sitemap/datasets.xml"]
+routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/", "/sitemap/datasets.xml"]
+# uvlhub 2.12's addresses of the BibTeX and the QR (routes.V212), added as
+# the app registers the blueprint once dataset 0.13.0 hands them over.
+routes_manual = ["/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/"]
 blueprints = ["citation_bp"]
 models     = ["Reference"]
 commands   = ["references-load"]
-hooks      = ["dataset.view.actions", "dataset.view.scripts", "home.aside"]
+hooks      = ["dataset.view.actions", "dataset.view.head", "dataset.view.scripts", "home.aside"]
 services   = ["CitationService"]
 signals    = []
 translations = []
@@ -78,16 +81,16 @@ docker     = []
 references-load = { usage = "[FILE]", help = "Load the hub's references, its 'Cite us', from a TOML file (FILE, or the one CITATION_REFERENCES_FILE names), updating each by its key." }
 
 [tool.splent.contract.requires]
-features = ["dataset>=0.8.0"]
+features = ["auth", "dataset>=0.8.0"]
 features_optional = ["public"]
 env_vars = []
 signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["CitationService"]
-templates = ["citation/cite_us.html", "hooks/citation_dataset_button.html", "hooks/citation_dataset_dialog.html", "hooks/citation_home_card.html"]
+templates = ["citation/cite_us.html", "hooks/citation_dataset_button.html", "hooks/citation_dataset_dialog.html", "hooks/citation_dataset_head.html", "hooks/citation_home_card.html"]
 models    = ["Reference"]
-hooks     = ["dataset.view.actions", "dataset.view.scripts", "home.aside"]
+hooks     = ["dataset.view.actions", "dataset.view.head", "dataset.view.scripts", "home.aside"]
 routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
@@ -118,9 +121,15 @@ CITATION_QR_CACHE_SECONDS = 86400
 CITATION_REFERENCES_FILE = ""
 # Whether the home page has the "Cite us!" card, when the hub has references.
 CITATION_HOME_CARD = true
+# The answers that cost the most one address may have a minute (CT-3): a QR
+# code drawn, and a dataset's Turtle or RDF/XML. Past it, a 429 with
+# Retry-After; what a cache holds is answered whatever the count. 0 for no
+# limit.
+CITATION_COSTLY_PER_MINUTE = 60
 
 [tool.splent.config_schema]
 CITATION_QR_LOGO = { type = "str", bind = "derivation", help = "An image in the product's static folder for the middle of the QR codes." }
 CITATION_QR_CACHE_SECONDS = { type = "int", min = 0, max = 31536000, bind = "derivation", help = "How long a browser may keep a QR code, in seconds." }
 CITATION_REFERENCES_FILE = { type = "str", bind = "derivation", help = "A TOML file of the hub's own references, from the product's package." }
 CITATION_HOME_CARD = { type = "bool", bind = "derivation", help = "Whether the home page has the Cite us! card." }
+CITATION_COSTLY_PER_MINUTE = { type = "int", min = 0, max = 100000, bind = "deploy", help = "The QR codes drawn and the RDF answers one address may have a minute (CT-3). 0 for no limit." }

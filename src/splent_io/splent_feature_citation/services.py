@@ -12,7 +12,13 @@ from __future__ import annotations
 
 from flask import url_for
 
-from splent_io.splent_feature_citation import formats, identity, metadata, qr
+from splent_io.splent_feature_citation import (
+    formats,
+    identity,
+    metadata,
+    qr,
+    throttle,
+)
 from splent_io.splent_feature_citation.record import record_of
 from splent_io.splent_feature_citation.works import citation_key
 
@@ -37,18 +43,25 @@ class CitationService:
         """The line a tombstone keeps: authors, year, title, publisher, DOI."""
         return self.render(dataset, "text").strip()
 
-    def response(self, dataset, fmt: str, download: bool = False):
+    def response(self, dataset, fmt: str, download: bool = False, filename=None):
         """``dataset`` in ``fmt`` as a response, as /datasets/<id>/cite/<fmt>
-        answers."""
+        answers: named after its entry, or ``filename``; a 429 for an
+        address past the hub's limit of costly answers (throttle.py)."""
         from flask import make_response
 
         chosen = formats.get_format(fmt)
+        if chosen.costly:
+            try:
+                throttle.spend()
+            except throttle.TooMany as error:
+                return throttle.refused(error)
         record = record_of(dataset)
         resp = make_response(chosen.render(record))
         resp.headers["Content-Type"] = chosen.content_type
         disposition = "attachment" if download else "inline"
+        name = filename or citation_key(record.work())
         resp.headers["Content-Disposition"] = (
-            f'{disposition}; filename="{citation_key(record.work())}.{chosen.extension}"'
+            f'{disposition}; filename="{name}.{chosen.extension}"'
         )
         return resp
 
@@ -82,6 +95,11 @@ class CitationService:
 
     def canonical_landing(self, dataset, base: str | None = None) -> str | None:
         return identity.landing_url(dataset, base)
+
+    def cite_as(self, dataset, base: str | None = None) -> str | None:
+        """What the dataset is cited as: its DOI's address, else its
+        landing (CT-4)."""
+        return identity.cite_as(dataset, base)
 
     def latest_for_concept(self, doi: str):
         """The newest public version of the lineage of a concept DOI, or

@@ -16,6 +16,9 @@ version, license and identifiers, whatever the format.
   http address, can be read in the field (dataset's article_identifier).
 - What a file is comes from dataset's registry of formats, which the
   features that know a file type fill (uvl registers the UVL model's).
+- The description is its words (dataset's ``description_text``: Markdown
+  or inherited HTML, rendered and cleaned, D21), and as markup what the
+  dataset page draws (``description_html``).
 """
 
 from __future__ import annotations
@@ -124,6 +127,14 @@ def _plain(html: str | None) -> str:
     return " ".join(Markup(html or "").striptags().split())
 
 
+def _description(meta) -> tuple[str, str]:
+    """(markup, words) of the description: dataset 0.13.0 renders it from
+    its format; an older one stores HTML."""
+    if hasattr(meta, "description_text"):
+        return str(meta.description_html), meta.description_text
+    return meta.description or "", _plain(meta.description)
+
+
 def _person(author) -> Person:
     orcid = (getattr(author, "orcid", None) or "").strip() or None
     return Person(
@@ -197,6 +208,7 @@ def record_of(dataset, base: str | None = None) -> Record:
             Related(article[0], "DOI" if article[1] == DOI else "URL", "IsSupplementTo")
         )
 
+    description_html, description = _description(meta)
     distributions = _distributions(dataset, base)
     formats = fair_metadata.dataset_formats(dataset)
     anonymous = not public_authors(dataset) and (
@@ -205,8 +217,8 @@ def record_of(dataset, base: str | None = None) -> Record:
     return Record(
         dataset_id=dataset.id,
         title=(meta.title or "").strip(),
-        description_html=meta.description or "",
-        description=_plain(meta.description),
+        description_html=description_html,
+        description=description,
         creators=tuple(_person(a) for a in public_authors(dataset)),
         anonymous=anonymous,
         publisher=publisher.name,
