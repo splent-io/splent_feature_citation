@@ -18,17 +18,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from flask import current_app, has_request_context, request
 
 
 def site_root() -> str:
-    """The address of the hub: the root the request reached, or outside a
-    request the app's PREFERRED_URL_SCHEME and SERVER_NAME."""
-    if has_request_context():
-        return request.host_url.rstrip("/")
-    config = current_app.config
-    scheme = config.get("PREFERRED_URL_SCHEME") or "http"
-    return f"{scheme}://{config.get('SERVER_NAME') or 'localhost'}"
+    """The address of the hub, the framework's (splent_framework.urls): the
+    deployment's SERVER_NAME whatever the request's Host says, else the
+    request's own."""
+    from splent_framework.urls import site_root as framework_site_root
+
+    return framework_site_root()
 
 
 def landing_url(dataset, base: str | None = None) -> str | None:
