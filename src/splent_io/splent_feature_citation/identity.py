@@ -19,7 +19,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-
 def site_root() -> str:
     """The address of the hub, the framework's (splent_framework.urls): the
     deployment's SERVER_NAME whatever the request's Host says, else the
