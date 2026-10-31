@@ -28,8 +28,10 @@ def handed_over(test_client):
 
 
 @pytest.fixture
-def fresh_qr(monkeypatch):
-    monkeypatch.setattr(qr, "_local", type(qr._local)())
+def fresh_qr():
+    from splent_framework.cache import clear_memory
+
+    clear_memory()
     return qr
 
 

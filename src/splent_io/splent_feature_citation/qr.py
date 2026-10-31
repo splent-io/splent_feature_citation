@@ -21,12 +21,12 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-from collections import OrderedDict
 from io import BytesIO
 
 from flask import current_app, make_response, request
 from werkzeug.security import safe_join
 
+from splent_framework.cache import feature_cache
 from splent_framework.params import param
 
 from splent_io.splent_feature_citation import throttle
@@ -36,10 +36,10 @@ logger = logging.getLogger(__name__)
 FORMATS = {"png": "image/png", "jpg": "image/jpeg", "svg": "image/svg+xml"}
 #: The version of how the image is drawn; raising it redraws every one.
 DRAWING = "1"
-LOCAL_ENTRIES = 256
 
-_local: OrderedDict[str, bytes] = OrderedDict()
-_redis_clients: dict = {}
+#: The product's Redis when it has one, each process's memory otherwise,
+#: under "citation:qr:<key>".
+_cache = feature_cache(__name__)
 
 
 def logo_path() -> str | None:
@@ -135,49 +135,15 @@ def draw(target: str, fmt: str, logo: str | None) -> bytes:
     return out.getvalue()
 
 
-def _redis():
-    config = current_app.config
-    url = config.get("REDIS_CACHE_URL")
-    if config.get("TESTING") or not url:
-        return None
-    client = _redis_clients.get(url)
-    if client is None:
-        try:
-            import redis
-
-            client = _redis_clients[url] = redis.Redis.from_url(url)
-        except Exception:
-            logger.exception("QR cache unavailable")
-            return None
-    return client
-
-
 def image(target: str, fmt: str, logo: str | None, key: str) -> bytes:
     """The image of ``key``, drawn only when no cache holds it."""
-    cached = _local.get(key)
-    if cached is not None:
-        _local.move_to_end(key)
-        return cached
-    client = _redis()
-    redis_key = f"citation:qr:{key}"
-    if client is not None:
-        try:
-            cached = client.get(redis_key)
-        except Exception:
-            logger.exception("QR cache read failed")
+    cached = _cache.get(f"qr:{key}")
     if cached is None:
         throttle.spend()
         cached = draw(target, fmt, logo)
-        if client is not None:
-            try:
-                client.set(
-                    redis_key, cached, ex=param("citation", "CITATION_QR_CACHE_SECONDS")
-                )
-            except Exception:
-                logger.exception("QR cache write failed")
-    _local[key] = cached
-    while len(_local) > LOCAL_ENTRIES:
-        _local.popitem(last=False)
+        _cache.set(
+            f"qr:{key}", cached, ttl=int(param("citation", "CITATION_QR_CACHE_SECONDS"))
+        )
     return cached
 
 

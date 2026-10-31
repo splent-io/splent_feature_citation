@@ -74,8 +74,10 @@ def test_an_unknown_format_is_not_there(test_client, make_user, make_dataset):
 
 
 @pytest.fixture
-def fresh_qr(monkeypatch):
-    monkeypatch.setattr(qr, "_local", type(qr._local)())
+def fresh_qr():
+    from splent_framework.cache import clear_memory
+
+    clear_memory()
     return qr
 
 
