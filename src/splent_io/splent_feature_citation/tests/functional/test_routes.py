@@ -220,8 +220,9 @@ def test_the_dataset_page_offers_to_cite_it(test_client, make_user, make_dataset
 def test_the_qr_is_named_by_the_identifier_it_carries(
     test_client, make_user, make_dataset
 ):
-    """DOI for a DOI, and ID for an identifier of the hub's own
-    (dataset's identifier_label), in the text that stands for the QR."""
+    """The text that stands for the QR says where it leads, the DOI's
+    address at doi.org; an identifier of the hub's own whose provider names
+    no landing here keeps its plain name, ID."""
     from splent_framework.db import db
 
     from splent_io.splent_feature_dataset.models import DatasetStatus
@@ -238,7 +239,7 @@ def test_the_qr_is_named_by_the_identifier_it_carries(
     with_doi = test_client.get("/doi/10.1234/test1/").get_data(as_text=True)
     with_id = test_client.get(f"/records/{public_id}/").get_data(as_text=True)
 
-    assert 'alt="QR code of the DOI"' in with_doi
+    assert 'alt="QR code that leads to https://doi.org/10.1234/test1"' in with_doi
     assert 'alt="QR code of the ID"' in with_id
 
 
