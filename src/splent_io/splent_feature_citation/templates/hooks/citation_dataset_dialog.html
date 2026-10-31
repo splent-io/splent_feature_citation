@@ -7,5 +7,6 @@
     citation_formats,
     qr_url=url_for("citation.dataset_qr", dataset_id=dataset.id, ext="svg"),
     qr_label=dataset.identifier_label(),
+    qr_caption=cite_as(dataset),
 ) }}
 <script src="{{ url_for('citation.assets', subfolder='js', filename='citation.js') }}" nonce="{{ csp_nonce() }}"></script>

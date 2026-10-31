@@ -1,6 +1,5 @@
 {#- The "Cite" of a published dataset, among the actions of its page
     (dataset.view.actions). -#}
-<button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#citationDatasetModal"
-        title="{{ _('Cite this dataset') }}">
-    <span class="small fw-bold">{{ _('Cite') }}</span>
+<button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#citationDatasetModal">
+    {{ icon('quote', size=16, class_='me-1') }}{{ _('Cite') }}
 </button>

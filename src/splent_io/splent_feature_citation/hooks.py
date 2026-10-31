@@ -61,10 +61,13 @@ def cite_dialog(dataset):
 
     if not is_citable(dataset):
         return ""
+    from splent_io.splent_feature_citation.identity import cite_as
+
     return render_template(
         "hooks/citation_dataset_dialog.html",
         dataset=dataset,
         citation_formats=formats.citations(),
+        cite_as=cite_as,
     )
 
 
@@ -94,6 +97,6 @@ def home_card():
 
 
 register_template_hook("dataset.view.head", landing_head, order=10)
-register_template_hook("dataset.view.actions", cite_button, order=30)
+register_template_hook("dataset.view.primary_actions", cite_button, order=30)
 register_template_hook("dataset.view.scripts", cite_dialog, order=120)
 register_template_hook("home.aside", home_card, order=900)

@@ -3,8 +3,10 @@
     (label, url with __FORMAT__ in place of the format) pairs: one for a
     dataset, one per reference of the hub's "Cite us", each a tab. `qr_url`
     is the QR code of its identifier, which `qr_label` names (dataset's
-    identifier_label: DOI, or ID for one of the hub's own). -#}
-{% macro cite_dialog(id, title_, sources, citation_formats, qr_url=none, qr_label="DOI") -%}
+    identifier_label: DOI, or ID for one of the hub's own), and `qr_caption`
+    the address it leads to, written under it. The dialog opens on
+    `default_format` (a citation in words), already fetched. -#}
+{% macro cite_dialog(id, title_, sources, citation_formats, qr_url=none, qr_label="DOI", qr_caption=none, default_format="text") -%}
 <div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -32,15 +34,16 @@
                         <div class="btn-group btn-group-sm flex-wrap mb-3" role="group" aria-label="{{ _('Format') }}">
                             {% for fmt in citation_formats %}
                             <button type="button" class="btn btn-outline-primary" data-citation-format="{{ fmt.key }}"
-                                    aria-pressed="false">{{ fmt.label }}</button>
+                                    {% if fmt.key == default_format %}data-citation-default {% endif %}aria-pressed="false">{{ fmt.label }}</button>
                             {% endfor %}
                         </div>
                         <div class="position-relative">
-                            <pre class="bg-light p-3 rounded mb-2 citation-text" data-citation-text aria-live="polite">{{ _('Pick a format.') }}</pre>
+                            <pre class="bg-body-tertiary p-3 rounded mb-2 citation-text" id="{{ id }}-text-{{ loop.index }}" data-citation-text aria-live="polite">{{ _('Loading the citation…') }}</pre>
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-light" data-citation-copy
-                                    data-copied-label="{{ _('Copied!') }}" disabled>{{ _('Copy') }}</button>
+                            <button type="button" class="btn btn-sm btn-primary" data-citation-copy
+                                    data-copy-target="{{ id }}-text-{{ loop.index }}"
+                                    data-copied-label="{{ _('Copied!') }}" disabled>{{ icon('copy', size=16, class_='me-1') }}<span data-copy-label>{{ _('Copy') }}</span></button>
                             <a class="btn btn-sm btn-light disabled" data-citation-download href="#" aria-disabled="true">{{ _('Download') }}</a>
                         </div>
                     </div>
@@ -49,7 +52,8 @@
                 {% if qr_url %}
                 <hr>
                 <div class="text-center">
-                    <img src="{{ qr_url }}" alt="{{ _('QR code of the %(identifier)s', identifier=qr_label) }}" width="180" height="180" loading="lazy">
+                    <img src="{{ qr_url }}" alt="{{ _('QR code that leads to %(address)s', address=qr_caption) if qr_caption else _('QR code of the %(identifier)s', identifier=qr_label) }}" width="180" height="180" loading="lazy">
+                    {% if qr_caption %}<p class="small text-body-secondary mt-2 mb-0 text-break">{{ qr_caption }}</p>{% endif %}
                 </div>
                 {% endif %}
             </div>

@@ -2,8 +2,9 @@
 // holds the address of a work, with __FORMAT__ in place of the format; its
 // [data-citation-format] buttons fetch the work in that format when one is
 // picked, and the text goes into its [data-citation-text] as text, never as
-// markup. [data-citation-copy] copies it and [data-citation-download]
-// downloads it as a file.
+// markup. It opens on its [data-citation-default] format. Its copy button is
+// the framework's data-copy-target, enabled once the text is there, and
+// [data-citation-download] downloads it as a file.
 (function () {
     if (window.splentCitation) return;  // the dataset page and the home may both load it
     window.splentCitation = true;
@@ -43,18 +44,31 @@
         if (button) {
             const source = button.closest("[data-citation-source]");
             if (source) pick(source, button);
-            return;
         }
-        const copy = event.target.closest("[data-citation-copy]");
-        if (copy) {
-            const source = copy.closest("[data-citation-source]");
-            const out = source && source.querySelector("[data-citation-text]");
-            if (!out || !navigator.clipboard) return;
-            navigator.clipboard.writeText(out.textContent).then(() => {
-                const label = copy.textContent;
-                copy.textContent = copy.dataset.copiedLabel || label;
-                setTimeout(() => { copy.textContent = label; }, 1500);
-            });
-        }
+        // Copying is the framework's data-copy-target (splent-ui.js).
     });
+
+    // A source opens on its default format, fetched: in a dialog when the
+    // dialog opens, on a page at once.
+    function pickDefault(source) {
+        if (source.querySelector("[data-citation-format].active")) return;
+        const first = source.querySelector("[data-citation-default]")
+            || source.querySelector("[data-citation-format]");
+        if (first) pick(source, first);
+    }
+
+    document.addEventListener("shown.bs.modal", (event) => {
+        event.target.querySelectorAll("[data-citation-source]").forEach(pickDefault);
+    });
+    document.addEventListener("shown.bs.tab", (event) => {
+        const pane = document.querySelector(event.target.dataset.bsTarget || "");
+        if (pane && pane.matches("[data-citation-source]")) pickDefault(pane);
+    });
+    function onPage() {
+        document.querySelectorAll("[data-citation-source]").forEach((source) => {
+            if (!source.closest(".modal") && !source.closest(".tab-pane:not(.active)")) pickDefault(source);
+        });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onPage);
+    else onPage();
 })();
