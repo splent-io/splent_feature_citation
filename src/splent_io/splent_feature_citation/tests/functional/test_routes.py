@@ -140,6 +140,19 @@ def hub_references(test_client):
     return test_client
 
 
+def test_the_hub_says_whether_it_lists_references(test_client):
+    # UXA-44: with no reference of its own the page says there are none, so
+    # the shells draw no button that leads there.
+    from conftest import REFERENCES  # noqa: E402 - the tests' own data
+
+    from splent_io.splent_feature_citation import references
+
+    with test_client.application.app_context():
+        assert references.any_listed() is False
+        references.load(REFERENCES)
+        assert references.any_listed() is True
+
+
 def test_cite_us_lists_the_references_and_writes_each_format(hub_references):
     page = hub_references.get("/cite-us").get_data(as_text=True)
 

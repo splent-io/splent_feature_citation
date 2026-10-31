@@ -37,6 +37,11 @@ def takes_v212_addresses() -> bool:
 
 def init_feature(app):
     register_service(app, "CitationService", CitationService)
+    # Whether the hub has references to show under "Cite us!", for the
+    # shells to draw the button only then.
+    from splent_io.splent_feature_citation.references import any_listed
+
+    app.add_template_global(any_listed, name="citation_has_references")
 
 
 def inject_context_vars(app):

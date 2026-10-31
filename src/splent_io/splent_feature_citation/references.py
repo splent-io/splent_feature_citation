@@ -162,6 +162,24 @@ def listed() -> list[Reference]:
     return Reference.query.order_by(Reference.position, Reference.id).all()
 
 
+def any_listed() -> bool:
+    """Whether the hub lists any reference of its own: the header's "Cite
+    us!" leads somewhere only then (UXA-44). Asked once a request; a
+    database without the table answers no."""
+    from flask import g, has_request_context
+
+    if has_request_context() and "citation_any_listed" in g:
+        return g.citation_any_listed
+    try:
+        found = db.session.query(Reference.id).first() is not None
+    except Exception:  # noqa: BLE001 - the header must draw whatever happens
+        db.session.rollback()
+        found = False
+    if has_request_context():
+        g.citation_any_listed = found
+    return found
+
+
 def work_of(reference: Reference) -> Work:
     people = []
     for author in reference.authors or []:
