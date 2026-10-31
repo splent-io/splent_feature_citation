@@ -42,6 +42,12 @@ def init_feature(app):
     from splent_io.splent_feature_citation.references import any_listed
 
     app.add_template_global(any_listed, name="citation_has_references")
+    # The landings, in the site's sitemap and at /sitemap/datasets.xml.
+    from splent_framework.sitemap import register_sitemap
+
+    from splent_io.splent_feature_citation.routes import sitemap_entries
+
+    register_sitemap(app, "datasets", sitemap_entries)
 
 
 def inject_context_vars(app):

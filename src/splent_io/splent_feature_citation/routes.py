@@ -35,7 +35,6 @@ QR, as dataset's lookup by DOI says.
 """
 
 from flask import abort, make_response, render_template, request
-from markupsafe import escape
 
 from splent_io.splent_feature_citation import (
     citation_bp,
@@ -230,32 +229,17 @@ def cite_reference(key, fmt):
 # ── Sitemap ──────────────────────────────────────────────────────────────────
 
 
-@citation_bp.route("/sitemap/datasets.xml", methods=["GET"])
-def sitemap():
+def sitemap_entries():
     """The landing of every version anyone may read, for the crawlers that
-    index the hub (CT-4)."""
+    index the hub (CT-4): the part "datasets" of the site's sitemap
+    (splent_framework.sitemap), at /sitemap/datasets.xml as before and in
+    /sitemap.xml with the rest."""
     from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
     from splent_io.splent_feature_dataset.models import DataSet
 
-    entries = []
     for dataset in DataSet.query.filter(DatasetAccessPolicy.public_clause()).order_by(
         DataSet.id
     ):
         landing = identity.landing_url(dataset)
-        if not landing:
-            continue
-        changed = getattr(dataset, "updated_at", None) or dataset.created_at
-        entries.append(
-            f"<url><loc>{escape(landing)}</loc>"
-            + (f"<lastmod>{changed.date().isoformat()}</lastmod>" if changed else "")
-            + "</url>"
-        )
-    body = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(entries)
-        + "</urlset>\n"
-    )
-    resp = make_response(body)
-    resp.headers["Content-Type"] = "application/xml; charset=utf-8"
-    return resp
+        if landing:
+            yield landing, getattr(dataset, "updated_at", None) or dataset.created_at

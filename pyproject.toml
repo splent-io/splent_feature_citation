@@ -46,7 +46,7 @@ description = "How a hub's datasets are cited and described: BibTeX, RIS, APA, t
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/", "/sitemap/datasets.xml"]
+routes     = ["/cite-us", "/cite-us/<key>/<fmt>", "/datasets/<int:dataset_id>/cite/<fmt>", "/datasets/<int:dataset_id>/cite/qr.<ext>", "/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/"]
 routes_manual = ["/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr/", "/datasets/export-bibtex-content/<int:dataset_id>", "/datasets/export-bibtex/<int:dataset_id>", "/doi/<path:doi>/bibtex", "/doi/<path:doi>/bibtex/", "/doi/<path:doi>/qr", "/doi/<path:doi>/qr/"]
 blueprints = ["citation_bp"]
 models     = ["Reference"]
