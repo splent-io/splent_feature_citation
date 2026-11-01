@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_citation"
-version = "0.2.0"
+version = "0.3.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -51,7 +51,7 @@ routes_manual = ["/datasets/<int:dataset_id>/qr", "/datasets/<int:dataset_id>/qr
 blueprints = ["citation_bp"]
 models     = ["Reference"]
 commands   = ["references-load"]
-hooks      = ["dataset.view.actions", "dataset.view.head", "dataset.view.scripts", "home.aside"]
+hooks      = ["dataset.view.head", "dataset.view.primary_actions", "dataset.view.scripts", "home.aside"]
 services   = ["CitationService"]
 signals    = []
 translations = []
@@ -61,16 +61,16 @@ docker     = []
 references-load = { usage = "[FILE]", help = "Load the hub's references, its 'Cite us', from a TOML file (FILE, or the one CITATION_REFERENCES_FILE names), updating each by its key." }
 
 [tool.splent.contract.requires]
-features = ["auth", "dataset>=0.8.0"]
+features = ["dataset>=0.8.0"]
 features_optional = ["public"]
-env_vars = []
+env_vars = ["CITATION_COSTLY_PER_MINUTE", "CITATION_HOME_CARD", "CITATION_QR_CACHE_SECONDS", "CITATION_QR_LOGO", "CITATION_REFERENCES_FILE"]
 signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["CitationService"]
 templates = ["citation/cite_us.html", "hooks/citation_dataset_button.html", "hooks/citation_dataset_dialog.html", "hooks/citation_dataset_head.html", "hooks/citation_home_card.html"]
 models    = ["Reference"]
-hooks     = ["dataset.view.actions", "dataset.view.head", "dataset.view.scripts", "home.aside"]
+hooks     = ["dataset.view.head", "dataset.view.primary_actions", "dataset.view.scripts", "home.aside"]
 routes    = true
 
 [tool.splent.config]
