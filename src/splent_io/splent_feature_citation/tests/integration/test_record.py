@@ -3,6 +3,7 @@ real dates, version relations, one cite-as, DataCite JSON that the
 schema's rules accept, RDF that reads back, and the signposting of its
 landing."""
 
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -11,7 +12,7 @@ from rdflib.namespace import DCTERMS
 
 from splent_framework.db import db
 from splent_io.splent_feature_citation import identity, metadata
-from splent_io.splent_feature_citation.record import record_of
+from splent_io.splent_feature_citation.record import Distribution, record_of
 
 BASE = "https://hub.example.org"
 
@@ -323,3 +324,36 @@ def test_a_concept_doi_resolves_to_its_newest_public_version(versions):
     db.session.commit()
     assert identity.latest_for_concept("10.1234/concept").id == first.id
     assert identity.latest_for_concept("10.9999/unknown") is None
+
+
+def _files(count: int) -> tuple[Distribution, ...]:
+    return tuple(
+        Distribution(
+            name=f"{n}.uvl",
+            url=f"{BASE}/doi/10.1234/v1/files/raw/{n}.uvl",
+            size=1,
+            media_type="text/plain",
+        )
+        for n in range(count)
+    )
+
+
+def test_the_signposting_lists_the_files_while_a_header_can_hold_them(versions):
+    record = record_of(versions[0], BASE)
+
+    few = _links(metadata.link_header(replace(record, distributions=_files(3)), []))
+
+    assert [link["url"] for link in few if link["rel"] == "item"] == [
+        d.url for d in _files(3)
+    ]
+
+
+def test_the_signposting_of_many_files_leaves_them_out(versions):
+    record = record_of(versions[0], BASE)
+
+    header = metadata.link_header(replace(record, distributions=_files(15000)), [])
+
+    assert len(header) < metadata.MAX_ITEM_LINKS_BYTES
+    links = _links(header)
+    assert "item" not in {link["rel"] for link in links}
+    assert len([link for link in links if link["rel"] == "cite-as"]) == 1

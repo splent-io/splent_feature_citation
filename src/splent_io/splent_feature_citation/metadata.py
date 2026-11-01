@@ -352,6 +352,25 @@ def head_tags(record: Record) -> list[tuple[str, str]]:
 # ── Signposting ──────────────────────────────────────────────────────────────
 
 
+#: What the item links of a landing's Link header may take. A proxy refuses a
+#: response whose headers pass its buffer, nginx's 4 KB by default, with a 502:
+#: a dataset of 116 models asked for 12 KB, one of 15,000 for 1.6 MB.
+MAX_ITEM_LINKS_BYTES = 1500
+
+
+def _link(url: str, rel: str, media_type: str | None) -> str:
+    return f'<{url}>; rel="{rel}"' + (f'; type="{media_type}"' if media_type else "")
+
+
+def _item_links(record: Record) -> list[tuple[str, str, str | None]]:
+    """A link per file, or none when they do not all fit in a header: part of
+    the list would say nothing, and the descriptions name every file."""
+    items = [(d.url, "item", d.media_type) for d in record.distributions]
+    if sum(len(_link(*item)) + 2 for item in items) > MAX_ITEM_LINKS_BYTES:
+        return []
+    return items
+
+
 def link_header(record: Record, described_by: list[tuple[str, str]]) -> str:
     """The signposting Link header of the landing (RFC 8288, FAIR
     signposting level 1, RFC 5829's version relations).
@@ -362,7 +381,7 @@ def link_header(record: Record, described_by: list[tuple[str, str]]) -> str:
     """
     links = [(record.cite_as, "cite-as", None)]
     links += [(url, "describedby", media_type) for url, media_type in described_by]
-    links += [(d.url, "item", d.media_type) for d in record.distributions]
+    links += _item_links(record)
     links += [
         (record.license_url, "license", None),
         ("https://schema.org/Dataset", "type", None),
@@ -376,7 +395,4 @@ def link_header(record: Record, described_by: list[tuple[str, str]]) -> str:
     ):
         if url:
             links.append((url, relation, None))
-    return ", ".join(
-        f'<{url}>; rel="{rel}"' + (f'; type="{media_type}"' if media_type else "")
-        for url, rel, media_type in links
-    )
+    return ", ".join(_link(url, rel, media_type) for url, rel, media_type in links)
