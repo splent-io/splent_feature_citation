@@ -61,7 +61,7 @@ docker     = []
 references-load = { usage = "[FILE]", help = "Load the hub's references, its 'Cite us', from a TOML file (FILE, or the one CITATION_REFERENCES_FILE names), updating each by its key." }
 
 [tool.splent.contract.requires]
-features = ["dataset>=0.8.0"]
+features = ["dataset>=0.17.0"]
 features_optional = ["public"]
 env_vars = ["CITATION_COSTLY_PER_MINUTE", "CITATION_HOME_CARD", "CITATION_QR_CACHE_SECONDS", "CITATION_QR_LOGO", "CITATION_REFERENCES_FILE"]
 signals  = []

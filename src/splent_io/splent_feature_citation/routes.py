@@ -237,7 +237,7 @@ def sitemap_entries():
     from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
     from splent_io.splent_feature_dataset.models import DataSet
 
-    for dataset in DataSet.query.filter(DatasetAccessPolicy.public_clause()).order_by(
+    for dataset in DataSet.query.filter(DatasetAccessPolicy.listed_clause()).order_by(
         DataSet.id
     ):
         landing = identity.landing_url(dataset)
