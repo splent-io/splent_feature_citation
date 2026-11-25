@@ -28,12 +28,12 @@ DATASET = Work(
     title="Pizza 100% models_v2 {draft} & more",
     creators=(
         Person("Ada Lovelace", orcid="0000-0002-1825-0097"),
-        Person("Galindo, José A."),
+        Person("Roe, Ana B."),
         Person("SPLENT Team", organization=True),
     ),
     year=2026,
     issued=date(2026, 3, 1),
-    publisher="uvlhub.io",
+    publisher="hub.example.org",
     version="2",
     doi="10.1234/pizza_v2",
     keywords=("uvl", "pizza"),
@@ -41,14 +41,14 @@ DATASET = Work(
 
 ARTICLE = Work(
     kind="article",
-    title="UVL: Feature modelling with the Universal Variability Language",
-    creators=(Person("David Benavides", given="David", family="Benavides"),),
+    title="A language for variability models",
+    creators=(Person("Alex Smith", given="Alex", family="Smith"),),
     year=2025,
-    container="Journal of Systems and Software",
+    container="Journal of Examples",
     volume="225",
     pages="112326",
     issn="0164-1212",
-    doi="10.1016/j.jss.2024.112326",
+    doi="10.5555/format.2025.2",
 )
 
 
@@ -65,20 +65,20 @@ def test_bibtex_of_a_dataset():
     assert entry.startswith("@dataset{lovelace2026pizza,\n")
     # Braced twice, so a style that lowers a title's case keeps its own.
     assert r"title = {{Pizza 100\% models\_v2 \{draft\} \& more}}," in entry
-    assert "author = {Lovelace, Ada and Galindo, José A. and {SPLENT Team}}," in entry
+    assert "author = {Lovelace, Ada and Roe, Ana B. and {SPLENT Team}}," in entry
     assert "  version = {2}," in entry and "  year = {2026}," in entry
     # The DOI bare and verbatim, the URL its address.
     assert "  doi = {10.1234/pizza_v2}," in entry
     assert "  url = {https://doi.org/10.1234/pizza_v2}," in entry
-    assert "publisher = {uvlhub.io}" in entry
+    assert "publisher = {hub.example.org}" in entry
     assert entry.endswith("}\n")
 
 
 def test_bibtex_of_an_article_and_of_nobody():
     entry = bibtex(ARTICLE)
 
-    assert entry.startswith("@article{benavides2025feature,")
-    assert "journal = {Journal of Systems and Software}" in entry
+    assert entry.startswith("@article{smith2025language,")
+    assert "journal = {Journal of Examples}" in entry
     assert "issn = {0164-1212}" in entry
     assert "publisher" not in entry
     assert "author = {{Anonymous}}" in bibtex(Work(kind="dataset", title="X"))
@@ -97,23 +97,23 @@ def test_ris():
 
 def test_apa():
     assert apa(DATASET) == (
-        "Lovelace, A., Galindo, J. A., & SPLENT Team. (2026). "
-        "Pizza 100% models_v2 {draft} & more (Version 2) [Data set]. uvlhub.io. "
+        "Lovelace, A., Roe, A. B., & SPLENT Team. (2026). "
+        "Pizza 100% models_v2 {draft} & more (Version 2) [Data set]. hub.example.org. "
         "https://doi.org/10.1234/pizza_v2"
     )
     assert apa(ARTICLE) == (
-        "Benavides, D. (2025). UVL: Feature modelling with the Universal "
-        "Variability Language. Journal of Systems and Software, 225, 112326. "
-        "https://doi.org/10.1016/j.jss.2024.112326"
+        "Smith, A. (2025). A language for variability models. "
+        "Journal of Examples, 225, 112326. "
+        "https://doi.org/10.5555/format.2025.2"
     )
-    hyphen = Work(kind="article", title="T", creators=(Person("Horcas, Jose-Miguel"),))
-    assert apa(hyphen).startswith("Horcas, J.-M. (n.d.).")
+    hyphen = Work(kind="article", title="T", creators=(Person("Poe, Jean-Marc"),))
+    assert apa(hyphen).startswith("Poe, J.-M. (n.d.).")
 
 
 def test_text_and_csl():
     assert text(DATASET) == (
-        "Ada Lovelace; Galindo, José A.; SPLENT Team (2026). "
-        "Pizza 100% models_v2 {draft} & more (version 2). uvlhub.io. "
+        "Ada Lovelace; Roe, Ana B.; SPLENT Team (2026). "
+        "Pizza 100% models_v2 {draft} & more (version 2). hub.example.org. "
         "https://doi.org/10.1234/pizza_v2"
     )
     item = csl(DATASET)
@@ -126,8 +126,7 @@ def test_text_and_csl():
 
 def test_a_doi_is_kept_bare():
     assert (
-        bare_doi("https://doi.org/10.1016/j.jss.2024.112150")
-        == "10.1016/j.jss.2024.112150"
+        bare_doi("https://doi.org/10.5555/acmehub.2024.1") == "10.5555/acmehub.2024.1"
     )
     assert bare_doi("doi:10.1/x") is None  # a registrant code has 4 to 9 digits
     assert bare_doi("DOI:10.5281/zenodo.123") == "10.5281/zenodo.123"
@@ -155,21 +154,21 @@ def test_an_issn_holds_its_check_digit():
 def test_a_reference_is_cleaned_or_refused():
     cleaned = clean(
         {
-            "key": "uvlhub",
-            "title": "UVLHub",
-            "authors": ["Romero-Organvidez, David", {"name": "DiversoLab"}],
-            "doi": "https://doi.org/10.1016/j.jss.2024.112150",
+            "key": "acmehub",
+            "title": "AcmeHub",
+            "authors": ["Doe, Jane", {"name": "Example Lab"}],
+            "doi": "https://doi.org/10.5555/acmehub.2024.1",
             "issn": "0164-1212",
             "year": 2024,
             "volume": 7,
         }
     )
-    assert cleaned["doi"] == "10.1016/j.jss.2024.112150"
+    assert cleaned["doi"] == "10.5555/acmehub.2024.1"
     assert cleaned["authors"] == [
-        {"family": "Romero-Organvidez", "given": "David"},
-        {"name": "DiversoLab"},
+        {"family": "Doe", "given": "Jane"},
+        {"name": "Example Lab"},
     ]
-    assert cleaned["volume"] == "7" and cleaned["label"] == "UVLHub"
+    assert cleaned["volume"] == "7" and cleaned["label"] == "AcmeHub"
 
     for broken in (
         {"key": "x", "title": "T", "authors": ["A, B"], "doi": "not a doi"},

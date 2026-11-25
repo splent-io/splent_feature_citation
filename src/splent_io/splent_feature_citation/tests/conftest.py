@@ -108,37 +108,37 @@ def make_hubfile(storage):
     return _make
 
 
-#: The two references uvlhub's "Cite us" lists, as a product's file holds them.
+#: Two references a hub's "Cite us" lists, as a product's file holds them.
 REFERENCES = [
     {
-        "key": "uvlhub",
-        "label": "UVLHub",
-        "title": "UVLHub: A feature model data repository using UVL and Open Science principles",
+        "key": "acmehub",
+        "label": "AcmeHub",
+        "title": "AcmeHub: A data repository built from reusable features",
         "authors": [
-            "Romero-Organvidez, David",
-            "Galindo, José A.",
-            "Sundermann, Chico",
-            "Horcas, Jose-Miguel",
-            "Benavides, David",
+            "Doe, Jane",
+            "Roe, Ana B.",
+            "Moe, Kim",
+            "Poe, Jean-Marc",
+            "Smith, Alex",
         ],
-        "container": "Journal of Systems and Software",
+        "container": "Journal of Examples",
         "pages": "112150",
         "year": 2024,
         "issn": "0164-1212",
-        "doi": "https://doi.org/10.1016/j.jss.2024.112150",
-        "url": "https://www.sciencedirect.com/science/article/pii/S016412122400195X",
+        "doi": "https://doi.org/10.5555/acmehub.2024.1",
+        "url": "https://example.org/acmehub",
         "keywords": ["Feature models", "Software product line"],
     },
     {
-        "key": "uvl",
-        "label": "UVL",
-        "title": "UVL: Feature modelling with the Universal Variability Language",
-        "authors": ["Benavides, David", "Thüm, Thomas"],
-        "container": "Journal of Systems and Software",
+        "key": "format",
+        "label": "Format",
+        "title": "A language for variability models",
+        "authors": ["Smith, Alex", "Müller, Kim"],
+        "container": "Journal of Examples",
         "volume": 225,
         "pages": "112326",
         "year": 2025,
         "issn": "0164-1212",
-        "doi": "10.1016/j.jss.2024.112326",
+        "doi": "10.5555/format.2025.2",
     },
 ]

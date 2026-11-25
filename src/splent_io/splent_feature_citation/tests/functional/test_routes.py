@@ -158,20 +158,20 @@ def test_the_hub_says_whether_it_lists_references(test_client):
 def test_cite_us_lists_the_references_and_writes_each_format(hub_references):
     page = hub_references.get("/cite-us").get_data(as_text=True)
 
-    assert "UVLHub: A feature model data repository" in page
-    assert page.index("UVLHub:") < page.index("UVL: Feature modelling")
-    assert 'data-citation-source="/cite-us/uvlhub/__FORMAT__"' in page
+    assert "AcmeHub: A data repository" in page
+    assert page.index("AcmeHub:") < page.index("A language for variability")
+    assert 'data-citation-source="/cite-us/acmehub/__FORMAT__"' in page
 
-    bibtex = hub_references.get("/cite-us/uvlhub/bibtex").get_data(as_text=True)
-    assert "doi = {10.1016/j.jss.2024.112150}" in bibtex
-    assert "author = {Romero-Organvidez, David and Galindo, José A." in bibtex
-    ris = hub_references.get("/cite-us/uvl/ris").get_data(as_text=True)
+    bibtex = hub_references.get("/cite-us/acmehub/bibtex").get_data(as_text=True)
+    assert "doi = {10.5555/acmehub.2024.1}" in bibtex
+    assert "author = {Doe, Jane and Roe, Ana B." in bibtex
+    ris = hub_references.get("/cite-us/format/ris").get_data(as_text=True)
     assert "SN  - 0164-1212" in ris and "VL  - 225" in ris
-    apa = hub_references.get("/cite-us/uvlhub/apa").get_data(as_text=True)
+    apa = hub_references.get("/cite-us/acmehub/apa").get_data(as_text=True)
     assert apa.startswith(
-        "Romero-Organvidez, D., Galindo, J. A., Sundermann, C., Horcas, J.-M., & Benavides, D. (2024)."
+        "Doe, J., Roe, A. B., Moe, K., Poe, J.-M., & Smith, A. (2024)."
     )
-    assert hub_references.get("/cite-us/uvlhub/datacite").status_code == 404
+    assert hub_references.get("/cite-us/acmehub/datacite").status_code == 404
     assert hub_references.get("/cite-us/nobody/bibtex").status_code == 404
 
 
@@ -181,11 +181,11 @@ def test_loading_again_updates_by_key(hub_references):
     from splent_io.splent_feature_citation import references
 
     with hub_references.application.app_context():
-        changed = [dict(REFERENCES[1], title="UVL, revised"), REFERENCES[0]]
+        changed = [dict(REFERENCES[1], title="Format, revised"), REFERENCES[0]]
         references.load(changed)
         assert [(r.key, r.title) for r in references.listed()] == [
-            ("uvl", "UVL, revised"),
-            ("uvlhub", REFERENCES[0]["title"]),
+            ("format", "Format, revised"),
+            ("acmehub", REFERENCES[0]["title"]),
         ]
 
 
@@ -265,7 +265,7 @@ def test_the_home_card_names_the_references(hub_references, test_app):
         card = home_card()
 
     assert "Cite us!" in card and "ISSN 0164-1212" in card
-    assert "https://doi.org/10.1016/j.jss.2024.112150" in card
+    assert "https://doi.org/10.5555/acmehub.2024.1" in card
     assert 'id="citationHubModal"' in card
 
 

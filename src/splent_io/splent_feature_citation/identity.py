@@ -1,7 +1,7 @@
 """The identity of a dataset (CT-4): its one landing, what it is cited as,
 and where it stands among the versions of its lineage.
 
-- The landing is ``/doi/<doi>/``, with the slash, the form uvlhub.io's
+- The landing is ``/doi/<doi>/``, with the slash, the form published
   citations and QR codes carry; a dataset whose identifier is no DOI has
   the landing its provider names (local_publication's ``/records/<pid>/``).
 - It is cited as its DOI's doi.org address, a version's own DOI.

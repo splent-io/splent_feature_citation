@@ -16,7 +16,7 @@ The citations (``work`` given) also write the hub's own references, its
 "Cite us"; the descriptions (``describes``) are what the landing's
 signposting names and its content negotiation answers with, each also for
 the other media types it is asked by (``aliases``: Turtle for the
-application/x-turtle uvlhub 2.12 answered). The RDF ones are ``costly``,
+application/x-turtle that version 2.12 answered). The RDF ones are ``costly``,
 rdflib's work, which the hub's limit counts (throttle.py, CT-3). A feature
 adds a format with register_format, from its init_feature; registering a
 key again replaces it.

@@ -7,15 +7,15 @@ package, as its templates are); the seeder and ``splent feature:citation
 references-load`` load it, updating each reference by its key:
 
     [[reference]]
-    key = "uvlhub"
-    label = "UVLHub"
-    title = "UVLHub: A feature model data repository using UVL and Open Science principles"
-    authors = ["Romero-Organvidez, David", "Galindo, José A."]
-    container = "Journal of Systems and Software"
+    key = "acmehub"
+    label = "AcmeHub"
+    title = "AcmeHub: A data repository built from reusable features"
+    authors = ["Doe, Jane", "Roe, Ana B."]
+    container = "Journal of Examples"
     pages = "112150"
     year = 2024
     issn = "0164-1212"
-    doi = "https://doi.org/10.1016/j.jss.2024.112150"
+    doi = "https://doi.org/10.5555/acmehub.2024.1"
 
 An author is "Family, Given", or a table with ``given`` and ``family``, or
 with ``name`` for an organisation. The DOI is kept bare, whichever way it is

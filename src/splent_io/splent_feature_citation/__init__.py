@@ -6,8 +6,8 @@ described in (DataCite, JSON-LD, Turtle, RDF/XML), from one record of it
 QR code, cached (CT-3); its identity, one landing and its DOI to cite it as
 (CT-4); and the hub's own references, its "Cite us", as data (CT-2).
 
-The service CitationService is what dataset asks for these, and uvlhub
-2.12's addresses of the BibTeX and the QR are served here once dataset hands
+The service CitationService is what dataset asks for these, and the
+2.12 addresses of the BibTeX and the QR are served here once dataset hands
 them over (README, "Taking over from dataset").
 """
 
@@ -20,14 +20,14 @@ from splent_io.splent_feature_citation.services import CitationService
 
 citation_bp = create_blueprint(__name__)
 
-#: Says to dataset that this feature serves uvlhub 2.12's addresses of the
+#: Says to dataset that this feature serves the 2.12 addresses of the
 #: BibTeX and the QR (routes.V212) once it lets go of them: dataset 0.13.0's
 #: serves_citation_routes reads it.
 TAKES_V212_ADDRESSES = True
 
 
 def takes_v212_addresses() -> bool:
-    """Whether this feature serves uvlhub 2.12's addresses of the BibTeX and
+    """Whether this feature serves the 2.12 addresses of the BibTeX and
     the QR: when dataset no longer does (0.13.0 and later, asked through its
     serves_citation_routes). An older dataset serves them itself."""
     dataset = importlib.import_module("splent_io.splent_feature_dataset")

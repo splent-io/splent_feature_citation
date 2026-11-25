@@ -1,4 +1,4 @@
-"""uvlhub 2.12's addresses of the BibTeX and the QR (CO-1), served here once
+"""The 2.12 addresses of the BibTeX and the QR (CO-1), served here once
 dataset hands them over (dataset 0.13.0), the limit on the costly answers
 (CT-3), and what the landing asks of this feature: its content negotiation
 and the FAIR metadata of its page."""

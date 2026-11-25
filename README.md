@@ -16,7 +16,7 @@ product starts. What this feature provides and requires is listed in the
 splent feature:add splent_feature_citation
 ```
 
-It requires dataset 0.8.0 or later, and serves uvlhub 2.12's addresses of
+It requires dataset 0.8.0 or later, and serves the 2.12 addresses of
 the BibTeX and the QR with dataset 0.13.0 or later, which hands them over
 (see "Taking over from dataset"). It requires auth too, whose shared
 throttle counts its costly answers (CT-3): the line's model gets
@@ -67,7 +67,7 @@ format writes that record (`formats.py`):
 `?download=1` as a file. A draft, a withdrawn dataset and one nobody may
 read are not there (404). A feature adds a format with `register_format`;
 a description may be asked for by other media types too (`aliases`: Turtle
-by the `application/x-turtle` uvlhub 2.12 answered), and one that costs is
+by the `application/x-turtle` that version 2.12 answered), and one that costs is
 `costly` (the RDF ones, below).
 
 ## The QR code (CT-3, CT-4)
@@ -119,15 +119,15 @@ its key, all of a file or none:
 
 ```toml
 [[reference]]
-key = "uvlhub"
-label = "UVLHub"
-title = "UVLHub: A feature model data repository using UVL and Open Science principles"
-authors = ["Romero-Organvidez, David", "Galindo, José A."]
-container = "Journal of Systems and Software"
+key = "acmehub"
+label = "AcmeHub"
+title = "AcmeHub: A data repository built from reusable features"
+authors = ["Doe, Jane", "Roe, Ana B."]
+container = "Journal of Examples"
 pages = "112150"
 year = 2024
 issn = "0164-1212"
-doi = "10.1016/j.jss.2024.112150"
+doi = "10.5555/acmehub.2024.1"
 ```
 
 `/cite-us` lists them, `/cite-us/<key>/<format>` gives one in a format, and
@@ -170,7 +170,7 @@ Nothing requires citation.
 
 ## Taking over from dataset
 
-uvlhub 2.12's addresses of the BibTeX and the QR were dataset's. They are
+The 2.12 addresses of the BibTeX and the QR were dataset's. They are
 frozen (CO-1), and since dataset 0.13.0 they are this feature's: a feature
 owns its addresses, and they answer from what renders them, escaped and
 cached (CT-1, CT-3). Each keeps its methods (GET), its 2.12 file names

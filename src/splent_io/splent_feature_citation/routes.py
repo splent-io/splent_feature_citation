@@ -1,5 +1,5 @@
 """How a dataset is cited and described, its QR code, the hub's own "Cite
-us", the sitemap of the landings, and uvlhub 2.12's addresses of the BibTeX
+us", the sitemap of the landings, and the 2.12 addresses of the BibTeX
 and the QR.
 
 These are citation's own:
@@ -17,7 +17,7 @@ is not there (404), as dataset's access policy answers. None is under
 /doi/<doi>/cite/bibtex for the DOI "<doi>/cite"; a client that knows the
 DOI alone asks the landing, by content negotiation.
 
-uvlhub 2.12's addresses, frozen (CO-1), were dataset's up to 0.12.0. They
+The 2.12 addresses, frozen (CO-1), were dataset's up to 0.12.0. They
 are served here, with their methods and their endpoints' view names (V212,
 ``citation.<view>``), once dataset hands them over (dataset 0.13.0 and
 later, ``takes_v212_addresses``); with an older dataset they are dataset's,
@@ -101,7 +101,7 @@ def dataset_qr(dataset_id, ext):
     )
 
 
-# ── uvlhub 2.12's addresses (CO-1) ───────────────────────────────────────────
+# ── The 2.12 addresses (CO-1) ────────────────────────────────────────────────
 
 
 def _access():

@@ -3,11 +3,11 @@ CSL-JSON (CT-1, CT-2).
 
 A Work is anything the hub lets a reader cite: a dataset (record.py builds
 its Work from the dataset) or a reference of the hub's own "Cite us"
-(references.py, an article in uvlhub). Each format writes a Work, so a
+(references.py, an article about the hub). Each format writes a Work, so a
 dataset and a paper are cited alike, and every format of one dataset says
 the same authors, year, version and DOI.
 
-- A DOI is written bare (``10.1016/j.jss.2024.112150``) where a format has
+- A DOI is written bare (``10.5555/acmehub.2024.1``) where a format has
   a field for it, and as its doi.org address where it is a link.
 - BibTeX escapes what LaTeX would read as a command (``& % $ # _ { } ~ ^
   \\``), so a title with a percentage or an underscore compiles, and a
@@ -123,7 +123,7 @@ def bibtex_name(person: Person) -> str:
 
 def citation_key(work: Work) -> str:
     """The key of an entry: the first author's family name, the year and
-    the first word of the title, in ASCII (romero2024uvlhub)."""
+    the first word of the title, in ASCII (doe2024acmehub)."""
     family = work.creators[0].parts()[1] if work.creators else "anonymous"
     word = next((w for w in re.findall(r"\w+", work.title or "") if len(w) > 3), "")
     raw = f"{family}{work.year or ''}{word}"

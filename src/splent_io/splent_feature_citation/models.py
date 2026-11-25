@@ -1,6 +1,6 @@
 """The hub's own references, what its "Cite us" lists (CT-2).
 
-uvlhub wrote them into a template, each one four times over, as BibTeX,
+A template once held them, each one four times over, as BibTeX,
 RIS, APA and text, with a DOI in the BibTeX that was a doi.org address. A
 Reference is the work, once, and every format is written from it
 (references.py). They are data: a product loads its own (seeders.py, the
@@ -18,7 +18,7 @@ class Reference(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     #: Stable, by which a product's file updates it and a link names it.
     key = db.Column(db.String(64), nullable=False)
-    #: What the "Cite us" tab of the reference says (UVLHub, UVL).
+    #: What the "Cite us" tab of the reference says (AcmeHub, Format).
     label = db.Column(db.String(64), nullable=False)
     position = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     #: "article", "dataset" or "software".
@@ -32,7 +32,7 @@ class Reference(db.Model):
     pages = db.Column(db.String(32))
     year = db.Column(db.Integer)
     publisher = db.Column(db.String(255))
-    #: Bare, as 10.1016/j.jss.2024.112150.
+    #: Bare, as 10.5555/acmehub.2024.1.
     doi = db.Column(db.String(255))
     issn = db.Column(db.String(9))
     url = db.Column(db.String(500))

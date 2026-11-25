@@ -164,7 +164,7 @@ def versions(test_app, clean_database, make_user, make_dataset):
         user,
         doi="10.1234/v1",
         title="Pizza",
-        publication_doi="https://doi.org/10.1016/j.jss.2024.112150",
+        publication_doi="https://doi.org/10.5555/acmehub.2024.1",
         dataset_concept_doi="10.1234/concept",
     )
     first.published_at = datetime(2025, 5, 4, 10, 0)
@@ -206,7 +206,7 @@ def test_a_version_names_its_concept_and_its_neighbours(versions):
     ) in two
     assert ("IsPreviousVersionOf", "10.1234/v2") in one
     assert ("IsNewVersionOf", "10.1234/v1") in two
-    assert ("IsSupplementTo", "10.1016/j.jss.2024.112150") in one
+    assert ("IsSupplementTo", "10.5555/acmehub.2024.1") in one
 
 
 def test_an_article_that_cannot_be_read_is_not_named(
@@ -288,7 +288,7 @@ def test_the_json_ld_says_the_version_and_its_neighbours(versions):
     assert document["datePublished"] == "2025-05-04"
     assert document["version"] == "1"
     assert document["dcterms:isReplacedBy"] == {"@id": "https://doi.org/10.1234/v2"}
-    assert document["isBasedOn"] == "https://doi.org/10.1016/j.jss.2024.112150"
+    assert document["isBasedOn"] == "https://doi.org/10.5555/acmehub.2024.1"
 
 
 def test_the_signposting_has_one_cite_as_and_the_version_links(versions):
