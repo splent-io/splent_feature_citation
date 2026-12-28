@@ -38,10 +38,9 @@ def spend() -> None:
         return
     _throttle.max_attempts = budget
     key = bucket_key("citation", client_ip())
-    wait = _throttle.retry_after(key)
+    wait = _throttle.take(key)
     if wait:
         raise TooMany(wait)
-    _throttle.record(key)
 
 
 def refused(error: TooMany):

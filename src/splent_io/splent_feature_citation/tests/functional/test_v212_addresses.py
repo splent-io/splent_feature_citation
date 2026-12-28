@@ -249,3 +249,17 @@ def test_the_record_says_the_words_of_the_description(
 
     assert record.description == "Some models one"
     assert "<strong>models</strong>" in record.description_html
+
+
+def test_answers_asked_for_at_once_do_not_pass_the_limit(
+    test_client, make_user, make_dataset, two_a_minute, monkeypatch
+):
+    """Every request saw room before any of them counted."""
+    from splent_framework.ratelimit import SharedThrottle
+
+    url = f"/datasets/{_published(test_client, make_user, make_dataset)}/cite/turtle"
+    monkeypatch.setattr(SharedThrottle, "retry_after", lambda *a, **kw: 0)
+
+    answers = [test_client.get(url, **_from("10.0.0.7")).status_code for _ in range(4)]
+
+    assert answers == [200, 200, 429, 429]
