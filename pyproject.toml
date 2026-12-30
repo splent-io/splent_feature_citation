@@ -11,7 +11,7 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    "splent_framework>=1.42.0",
+    "splent_framework>=1.47.0",
     "rdflib==7.1.4",
     "qrcode[pil]==7.4.2",
 ]
