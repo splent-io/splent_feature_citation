@@ -17,10 +17,9 @@ from splent_io.splent_feature_citation import (
     identity,
     metadata,
     qr,
-    throttle,
+    web,
 )
 from splent_io.splent_feature_citation.record import record_of
-from splent_io.splent_feature_citation.works import citation_key
 
 
 class CitationService:
@@ -47,23 +46,7 @@ class CitationService:
         """``dataset`` in ``fmt`` as a response, as /datasets/<id>/cite/<fmt>
         answers: named after its entry, or ``filename``; a 429 for an
         address past the hub's limit of costly answers (throttle.py)."""
-        from flask import make_response
-
-        chosen = formats.get_format(fmt)
-        if chosen.costly:
-            try:
-                throttle.spend()
-            except throttle.TooMany as error:
-                return throttle.refused(error)
-        record = record_of(dataset)
-        resp = make_response(chosen.render(record))
-        resp.headers["Content-Type"] = chosen.content_type
-        disposition = "attachment" if download else "inline"
-        name = filename or citation_key(record.work())
-        resp.headers["Content-Disposition"] = (
-            f'{disposition}; filename="{name}.{chosen.extension}"'
-        )
-        return resp
+        return web.dataset_response(dataset, fmt, download, filename)
 
     def negotiate(self, accept):
         """The description an Accept header asks for (a Format), or None

@@ -32,6 +32,7 @@ from flask import current_app
 
 from splent_framework.db import db
 from splent_io.splent_feature_citation.models import Reference
+from splent_io.splent_feature_citation.repositories import ReferenceRepository
 from splent_io.splent_feature_citation.works import Person, Work, bare_doi
 
 KINDS = ("article", "dataset", "software")
@@ -128,9 +129,10 @@ def load(entries: list[dict]) -> list[Reference]:
     """Store ``entries``, each updating the reference of its key, in their
     order. All of them or none."""
     cleaned = [clean(entry) for entry in entries]
+    repository = ReferenceRepository()
     stored = []
     for position, fields in enumerate(cleaned):
-        reference = Reference.query.filter_by(key=fields["key"]).first()
+        reference = repository.of_key(fields["key"])
         if reference is None:
             reference = Reference(key=fields["key"])
             db.session.add(reference)
@@ -159,7 +161,11 @@ def product_file() -> str | None:
 
 
 def listed() -> list[Reference]:
-    return Reference.query.order_by(Reference.position, Reference.id).all()
+    return ReferenceRepository().in_order()
+
+
+def find(key: str) -> Reference | None:
+    return ReferenceRepository().of_key(key)
 
 
 def any_listed() -> bool:
@@ -171,7 +177,7 @@ def any_listed() -> bool:
     if has_request_context() and "citation_any_listed" in g:
         return g.citation_any_listed
     try:
-        found = db.session.query(Reference.id).first() is not None
+        found = ReferenceRepository().any()
     except Exception:  # noqa: BLE001 - the header must draw whatever happens
         db.session.rollback()
         found = False

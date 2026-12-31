@@ -55,6 +55,14 @@ def is_citable(dataset) -> bool:
     )
 
 
+def public_datasets():
+    """Every version anyone may read, the oldest first."""
+    from splent_io.splent_feature_citation.repositories import DatasetRepository
+    from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
+
+    return DatasetRepository().listed(DatasetAccessPolicy.listed_clause())
+
+
 @dataclass(frozen=True)
 class Versions:
     """Where a version stands in its lineage, among its public versions."""

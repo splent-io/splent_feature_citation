@@ -34,7 +34,7 @@ dataset's DOI answers 410 (451 for a legal reason) at the first and the
 QR, as dataset's lookup by DOI says.
 """
 
-from flask import abort, make_response, render_template, request
+from flask import abort, render_template, request
 
 from splent_io.splent_feature_citation import (
     citation_bp,
@@ -42,6 +42,7 @@ from splent_io.splent_feature_citation import (
     identity,
     qr,
     throttle,
+    web,
 )
 from splent_io.splent_feature_citation import references as hub_references
 from splent_io.splent_feature_citation.record import record_of
@@ -58,17 +59,8 @@ def _dataset_or_404(dataset_id):
 
 
 def _text(body: str, fmt, filename: str):
-    resp = make_response(body)
-    resp.headers["Content-Type"] = fmt.content_type
-    disposition = (
-        "attachment"
-        if request.args.get("download") in {"1", "true", "yes"}
-        else "inline"
-    )
-    resp.headers["Content-Disposition"] = (
-        f'{disposition}; filename="{filename}.{fmt.extension}"'
-    )
-    return resp
+    download = request.args.get("download") in {"1", "true", "yes"}
+    return web.text_response(body, fmt, filename, download)
 
 
 def _cited(dataset, key: str):
@@ -217,11 +209,9 @@ def cite_us():
 
 @citation_bp.route("/cite-us/<key>/<fmt>", methods=["GET"])
 def cite_reference(key, fmt):
-    from splent_io.splent_feature_citation.models import Reference
-
-    reference = Reference.query.filter_by(key=key).first_or_404()
+    reference = hub_references.find(key)
     chosen = formats.get_format(fmt)
-    if chosen is None or chosen.work is None:
+    if reference is None or chosen is None or chosen.work is None:
         abort(404)
     return _text(chosen.work(hub_references.work_of(reference)), chosen, reference.key)
 
@@ -234,12 +224,7 @@ def sitemap_entries():
     index the hub (CT-4): the part "datasets" of the site's sitemap
     (splent_framework.sitemap), at /sitemap/datasets.xml as before and in
     /sitemap.xml with the rest."""
-    from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
-    from splent_io.splent_feature_dataset.models import DataSet
-
-    for dataset in DataSet.query.filter(DatasetAccessPolicy.listed_clause()).order_by(
-        DataSet.id
-    ):
+    for dataset in identity.public_datasets():
         landing = identity.landing_url(dataset)
         if landing:
             yield landing, getattr(dataset, "updated_at", None) or dataset.created_at
